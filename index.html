@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>CharityVegas ❄️ Vánoční charitativní kasino</title>
+<meta name="claude:search" content="Vánoční charitativní kasino pro studenty, kde se hraje o body. Obsahuje blackjack, ruletu, kostky, automat, kolo štěstí, plinko a crash hru v ledově modrém vánočním designu se sněžením.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<style>
+:root{
+  --bg:#06111f;--bg2:#0b1d36;--panel:#0f2747;--panel2:#13325a;--line:rgba(125,211,252,.18);
+  --sky:#7dd3fc;--sky2:#38bdf8;--sky3:#0ea5e9;--ice:#e0f4ff;--txt:#eaf6ff;--mut:#8fb3d1;
+  --red:#ef4444;--red2:#b91c1c;--gold:#fcd34d;--gold2:#f59e0b;--green:#22c55e;--pine:#14532d;
+  --r:18px;--sh:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:radial-gradient(1200px 700px at 50% -200px,#16406f 0%,var(--bg2) 40%,var(--bg) 100%) fixed;color:var(--txt);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+input{font:inherit;color:inherit}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 14px calc(90px + env(safe-area-inset-bottom))}
+.hidden{display:none!important}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;margin:0 -14px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:linear-gradient(180deg,rgba(6,17,31,.96),rgba(6,17,31,.82));backdrop-filter:blur(10px);display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;letter-spacing:-.5px;cursor:pointer}
+.logo .mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(135deg,var(--sky),var(--sky3));box-shadow:0 0 18px rgba(56,189,248,.5);position:relative}
+.logo .mark:after{content:"";position:absolute;top:-7px;right:-6px;width:18px;height:14px;background:var(--red);border-radius:12px 12px 3px 3px;transform:rotate(22deg);box-shadow:inset 0 -4px 0 #fff}
+.logo b{color:var(--sky)}
+.bal{margin-left:auto;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(125,211,252,.18),rgba(14,165,233,.08));
+  border:1px solid var(--line);padding:7px 12px 7px 9px;border-radius:999px;font-weight:800;font-variant-numeric:tabular-nums}
+.bal .coin{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,var(--gold) 45%,var(--gold2));display:grid;place-items:center;font-size:12px;color:#7c4a03}
+.bal.up{animation:pop .5s}.bal.down{animation:shake .3s}
+@keyframes pop{50%{transform:scale(1.12);box-shadow:0 0 22px rgba(252,211,77,.6)}}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;object-fit:cover;flex:0 0 auto;border:2px solid rgba(255,255,255,.15)}
+.iconbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font-size:16px}
+
+/* Christmas lights */
+.lights{height:22px;margin:0 -14px;display:flex;justify-content:space-around;position:relative;overflow:hidden}
+.lights:before{content:"";position:absolute;left:0;right:0;top:2px;height:8px;border-bottom:2px solid #1f3b2a;border-radius:0 0 50% 50%/0 0 100% 100%}
+.lights i{width:8px;height:12px;border-radius:50%;margin-top:8px;position:relative;animation:glow 1.6s infinite alternate}
+.lights i:nth-child(4n+1){background:#ef4444;--g:#ef4444}.lights i:nth-child(4n+2){background:#fcd34d;--g:#fcd34d;animation-delay:.4s}
+.lights i:nth-child(4n+3){background:#7dd3fc;--g:#7dd3fc;animation-delay:.8s}.lights i:nth-child(4n){background:#22c55e;--g:#22c55e;animation-delay:1.2s}
+@keyframes glow{from{opacity:.35;box-shadow:none}to{opacity:1;box-shadow:0 0 10px 2px var(--g)}}
+
+/* Hero */
+.hero{margin:10px 0 18px;border-radius:24px;padding:22px 20px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#0ea5e9 0%,#38bdf8 45%,#7dd3fc 100%);color:#04223d;box-shadow:var(--sh)}
+.hero:before{content:"❄";position:absolute;right:-20px;top:-40px;font-size:190px;opacity:.18;color:#fff}
+.hero h1{margin:0 0 6px;font-size:28px;line-height:1.05;letter-spacing:-1px;font-weight:950}
+.hero p{margin:0;font-weight:600;opacity:.85;max-width:420px}
+.hero .chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hero .chip{background:rgba(255,255,255,.55);padding:6px 11px;border-radius:999px;font-weight:800;font-size:13px}
+.hero .deco{position:absolute;right:16px;bottom:10px;font-size:46px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.empty-note{margin:-4px 0 16px;padding:12px 14px;border-radius:14px;background:rgba(252,211,77,.1);border:1px dashed rgba(252,211,77,.45);color:#fde68a;font-weight:600;font-size:14px}
+
+.sec{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+.sec h2{margin:0;font-size:17px;letter-spacing:-.2px}
+.sec span{color:var(--mut);font-size:13px}
+
+/* Game tiles */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+.tile{position:relative;border-radius:20px;padding:14px;min-height:150px;text-align:left;overflow:hidden;
+  background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);box-shadow:var(--sh);transition:transform .15s}
+.tile:active{transform:scale(.97)}
+.tile .ico{font-size:46px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.tile .nm{font-weight:850;font-size:16px;margin-top:12px}
+.tile .ds{color:var(--mut);font-size:12.5px;margin-top:3px;line-height:1.3}
+.tile .tg{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(125,211,252,.15);color:var(--sky)}
+.tile .glowb{position:absolute;width:120px;height:120px;right:-40px;bottom:-50px;border-radius:50%;background:radial-gradient(var(--sky2),transparent 70%);opacity:.35}
+.tile.off{filter:grayscale(1);opacity:.55}
+.tile.off .tg{background:rgba(239,68,68,.2);color:#fca5a5}
+.tile.big{grid-column:span 2;min-height:130px;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#7f1d1d,#b91c1c 60%,#dc2626)}
+.tile.big .ico{font-size:58px}.tile.big .ds{color:#fecaca}.tile.big .tg{background:rgba(255,255,255,.2);color:#fff}
+@media(min-width:620px){.tile.big{grid-column:span 3}}
+
+.charity{margin-top:18px;border-radius:20px;padding:16px;display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,rgba(239,68,68,.16),rgba(125,211,252,.08));border:1px solid rgba(239,68,68,.3)}
+.charity .hrt{font-size:38px;animation:beat 1.4s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+.charity b{display:block;margin-bottom:2px}.charity small{color:var(--mut)}
+
+/* Game screen */
+.gh{display:flex;align-items:center;gap:10px;margin:8px 0 12px}
+.gh .back{width:40px;height:40px;border-radius:13px;background:var(--panel);border:1px solid var(--line);font-size:20px;display:grid;place-items:center}
+.gh h2{margin:0;font-size:21px;letter-spacing:-.4px}
+.gh .info{margin-left:auto;font-size:12px;color:var(--mut);text-align:right;line-height:1.35}
+.gh .info b{color:var(--sky)}
+.stage{border-radius:24px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:14px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.closed{position:absolute;inset:0;z-index:30;background:rgba(6,17,31,.88);backdrop-filter:blur(4px);display:grid;place-items:center;text-align:center;padding:20px;border-radius:24px}
+.closed div{font-size:44px}.closed b{display:block;font-size:18px;margin:8px 0 4px}
+
+/* Bet control */
+.betbox{margin-top:12px;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:18px;padding:10px}
+.betrow{display:flex;gap:8px;align-items:center}
+.betrow .lbl{font-size:12px;color:var(--mut);font-weight:700;min-width:46px}
+.betin{flex:1;display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.betin button{width:44px;height:44px;font-size:22px;font-weight:800;color:var(--sky)}
+.betin input{flex:1;min-width:0;width:100%;text-align:center;background:none;border:0;outline:0;font-size:20px;font-weight:850;font-variant-numeric:tabular-nums}
+.quick{display:flex;gap:6px;margin-top:8px}
+.quick button{flex:1;padding:9px 0;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-weight:800;font-size:13px}
+.quick button:active{background:var(--sky3)}
+.cta{width:100%;margin-top:10px;padding:16px;border-radius:16px;font-weight:900;font-size:18px;letter-spacing:.2px;color:#04223d;
+  background:linear-gradient(135deg,#bae6fd,var(--sky) 40%,var(--sky2));box-shadow:0 8px 24px rgba(56,189,248,.35),inset 0 -3px 0 rgba(0,0,0,.12);transition:transform .1s,filter .2s}
+.cta:active{transform:scale(.98)}
+.cta:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
+.cta.red{background:linear-gradient(135deg,#fca5a5,var(--red) 50%,var(--red2));color:#fff;box-shadow:0 8px 24px rgba(239,68,68,.35)}
+.cta.gold{background:linear-gradient(135deg,#fef3c7,var(--gold) 45%,var(--gold2));color:#5a3300}
+.cta.green{background:linear-gradient(135deg,#bbf7d0,#4ade80 45%,#16a34a);color:#052e16}
+.btnrow{display:flex;gap:8px;margin-top:10px}
+.btnrow .cta{margin-top:0;font-size:15px;padding:14px 6px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;font-weight:750}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:8px 6px;border-radius:9px;font-weight:800;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--sky);color:#04223d}
+.result{min-height:28px;text-align:center;font-weight:900;font-size:18px;margin-top:10px}
+.result.win{color:var(--gold);text-shadow:0 0 18px rgba(252,211,77,.55)}
+.result.lose{color:#94a3b8}
+
+/* Toasts & win overlay */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:100;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}
+.toast{background:#0f2747;border:1px solid var(--line);padding:12px 14px;border-radius:14px;font-weight:700;box-shadow:var(--sh);animation:tin .25s;transition:opacity .3s,transform .3s}
+.toast.err{border-color:rgba(239,68,68,.6);background:#3b1220}.toast.ok{border-color:rgba(34,197,94,.6)}
+.toast.out{opacity:0;transform:translateY(-8px)}
+@keyframes tin{from{opacity:0;transform:translateY(-10px)}}
+.bigwin{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none}
+.bigwin .card{text-align:center;padding:24px 34px;border-radius:26px;background:radial-gradient(circle at 50% 0,#1e4f86,#0b1d36);border:2px solid var(--gold);box-shadow:0 0 60px rgba(252,211,77,.45);animation:bw 2.4s forwards}
+.bigwin .card div{font-size:13px;letter-spacing:3px;font-weight:900;color:var(--gold)}
+.bigwin .card b{display:block;font-size:44px;font-weight:950;margin-top:4px}
+@keyframes bw{0%{transform:scale(.4);opacity:0}12%{transform:scale(1.08);opacity:1}20%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.95)}}
+.conf{position:fixed;top:-40px;z-index:89;pointer-events:none;font-size:24px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+
+/* Login */
+#login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;overflow:auto}
+.lbox{width:100%;max-width:400px;text-align:center}
+.lbox .bigmark{font-size:74px;filter:drop-shadow(0 10px 20px rgba(56,189,248,.45));animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.lbox h1{font-size:38px;margin:6px 0 4px;font-weight:950;letter-spacing:-1.5px}
+.lbox h1 b{color:var(--sky)}
+.lbox p{color:var(--mut);margin:0 0 22px;font-weight:600}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:15px;border-radius:16px;background:#fff;color:#1f2937;font-weight:800;font-size:16px;box-shadow:var(--sh)}
+.gbtn svg{width:22px;height:22px}
+.demobox{margin-top:18px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
+.demobox .t{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.5px;margin:2px 4px 8px}
+.demou{display:flex;align-items:center;gap:10px;width:100%;padding:9px;border-radius:12px;text-align:left}
+.demou:hover,.demou:active{background:var(--panel2)}
+.demou small{display:block;color:var(--mut);font-size:12px}
+.demou .pts{margin-left:auto;font-weight:800;color:var(--sky)}
+.demo-banner{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:40;background:rgba(252,211,77,.95);color:#422006;font-weight:800;font-size:12px;padding:6px 12px;border-radius:999px;box-shadow:var(--sh);white-space:nowrap}
+
+/* Menu sheet */
+.sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:560px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));animation:up .25s;max-height:86vh;overflow:auto}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet .grab{width:42px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:0 auto 12px}
+.sheet .row{display:flex;align-items:center;gap:12px;padding:12px 6px;border-radius:12px;width:100%;text-align:left;font-weight:700}
+.sheet .row:active{background:var(--panel)}
+.hist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.hist div{display:flex;justify-content:space-between;font-size:14px;padding:8px 10px;background:var(--panel);border-radius:10px}
+
+/* ===== BLACKJACK ===== */
+.felt{border-radius:20px;padding:14px 10px;min-height:340px;background:radial-gradient(ellipse at 50% 30%,#13507e,#0b3257 70%);border:6px solid #3a2414;box-shadow:inset 0 0 40px rgba(0,0,0,.45);position:relative}
+.felt .arc{text-align:center;font-size:11px;letter-spacing:2px;color:rgba(224,244,255,.45);font-weight:800;margin:6px 0}
+.bj-zone{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:120px}
+.bj-score{font-size:13px;font-weight:900;background:rgba(0,0,0,.35);padding:3px 10px;border-radius:999px}
+.bj-hands{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.bj-hand{display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px;border-radius:12px;border:2px solid transparent}
+.bj-hand.act{border-color:var(--gold);background:rgba(252,211,77,.08)}
+.cards{display:flex;min-height:96px}
+.card{width:64px;height:92px;border-radius:9px;background:#fff;color:#111;margin-left:-30px;box-shadow:-2px 3px 8px rgba(0,0,0,.35);position:relative;font-weight:900;animation:deal .35s ease-out both}
+.card:first-child{margin-left:0}
+.card .c1{position:absolute;top:5px;left:6px;font-size:16px;line-height:1}
+.card .c2{position:absolute;bottom:4px;right:6px;font-size:26px}
+.card.red{color:#d11}
+.card.back{background:repeating-linear-gradient(45deg,#0ea5e9 0 6px,#0284c7 6px 12px);border:3px solid #fff}
+.card.back:after{content:"❄";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:30px}
+@keyframes deal{from{transform:translate(60px,-80px) rotate(12deg);opacity:0}}
+.bj-tag{font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px}
+.bj-tag.w{background:var(--green);color:#052e16}.bj-tag.l{background:#475569}.bj-tag.p{background:var(--sky);color:#04223d}.bj-tag.b{background:var(--gold);color:#422006}
+
+/* ===== ROULETTE ===== */
+.rl-top{display:flex;gap:12px;align-items:center}
+.rl-wheel{position:relative;width:170px;height:170px;flex:0 0 auto}
+.rl-wheel canvas{width:100%;height:100%;transition:transform 5s cubic-bezier(.12,.75,.12,1)}
+.rl-wheel .ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:18px;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.rl-side{flex:1;min-width:0}
+.rl-last{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.rl-last span,.num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900}
+.n-r{background:#c81e1e}.n-b{background:#1f2937}.n-g{background:#15803d}
+.rl-big{font-size:40px;width:64px;height:64px;font-weight:950}
+.board{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.board button{position:relative;height:38px;border-radius:8px;font-weight:900;font-size:15px;border:1px solid rgba(255,255,255,.12)}
+.board .zero{grid-column:span 3;background:#15803d}
+.board .out{background:var(--panel2);font-size:12.5px}
+.board .r{background:#b91c1c}.board .b{background:#1e293b}
+.board .chipon{position:absolute;right:-4px;top:-6px;min-width:22px;height:22px;padding:0 4px;border-radius:999px;background:var(--gold);color:#422006;font-size:11px;font-weight:950;display:grid;place-items:center;border:2px dashed #fff;z-index:2}
+.board .win{outline:3px solid var(--gold);box-shadow:0 0 14px var(--gold)}
+.chipsel{display:flex;gap:7px;justify-content:center;margin-top:10px}
+.chipsel button{width:44px;height:44px;border-radius:50%;font-weight:950;font-size:13px;border:4px dashed rgba(255,255,255,.75);box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.chipsel button.on{transform:translateY(-5px);box-shadow:0 0 0 3px var(--gold),0 6px 12px rgba(0,0,0,.4)}
+.cb1{background:#64748b}.cb5{background:#dc2626}.cb10{background:#0284c7}.cb25{background:#16a34a}.cb50{background:#7c3aed}.cb100{background:#111;color:var(--gold)}
+
+/* ===== DICE ===== */
+.dice-area{display:flex;justify-content:center;gap:22px;padding:24px 0 14px;perspective:600px}
+.die{width:86px;height:86px;border-radius:18px;background:linear-gradient(145deg,#fff,#dbeafe);box-shadow:inset -4px -6px 10px rgba(0,0,0,.12),0 10px 20px rgba(0,0,0,.35);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12px}
+.die i{width:15px;height:15px;border-radius:50%;background:#0b1d36;align-self:center;justify-self:center;visibility:hidden}
+.die i.on{visibility:visible}
+.die.red i.on{background:#dc2626}
+.die.roll{animation:roll .6s linear infinite}
+@keyframes roll{0%{transform:rotateX(0) rotateZ(0)}50%{transform:rotateX(180deg) rotateZ(20deg) translateY(-14px)}100%{transform:rotateX(360deg) rotateZ(0)}}
+.dsum{text-align:center;font-size:15px;color:var(--mut);font-weight:700}
+.dsum b{font-size:30px;color:var(--txt)}
+.dopts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.dopt{padding:12px 8px;border-radius:14px;background:var(--panel2);border:2px solid var(--line);text-align:center}
+.dopt b{display:block;font-size:15px}.dopt small{color:var(--sky);font-weight:850}
+.dopt.on{border-color:var(--sky);background:rgba(125,211,252,.14)}
+.sums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.sums button{padding:8px 0;border-radius:10px;background:var(--panel2);border:2px solid var(--line);font-weight:900;line-height:1.1}
+.sums button small{display:block;font-size:10px;color:var(--sky)}
+.sums button.on{border-color:var(--sky);background:rgba(125,211,252,.14)}
+
+/* ===== SLOTS ===== */
+.cab{border-radius:22px;padding:12px;background:linear-gradient(180deg,#b91c1c,#7f1d1d);border:3px solid var(--gold);box-shadow:0 0 30px rgba(239,68,68,.3),inset 0 2px 0 rgba(255,255,255,.3)}
+.cab-title{text-align:center;font-weight:950;font-size:20px;letter-spacing:1px;color:#fff;text-shadow:0 0 12px var(--gold),0 2px 0 #7c2d12;margin:2px 0 8px}
+.cab-title small{display:block;font-size:10px;letter-spacing:3px;color:#fde68a}
+.reels-wrap{position:relative;border-radius:14px;background:#fff;padding:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.4)}
+.reels{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:linear-gradient(180deg,#dbeafe,#fff 30%,#fff 70%,#dbeafe)}
+.reel{height:var(--rh);overflow:hidden;position:relative;border-radius:8px;background:linear-gradient(180deg,#e0f2fe,#fff 25%,#fff 75%,#e0f2fe)}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.sym{height:calc(var(--rh)/3);display:grid;place-items:center;font-size:calc(var(--rh)/5.2)}
+.sym.hit{animation:hit .5s 3 alternate;background:radial-gradient(rgba(252,211,77,.8),transparent 70%)}
+@keyframes hit{to{transform:scale(1.18)}}
+.lines-svg{position:absolute;inset:6px;pointer-events:none}
+.cab-lights{display:flex;justify-content:space-between;margin:8px 4px 0}
+.cab-lights i{width:9px;height:9px;border-radius:50%;background:var(--gold);animation:glow 0.8s infinite alternate;--g:#fcd34d}
+.cab-lights i:nth-child(odd){animation-delay:.4s}
+.paytbl{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 10px;font-size:14px;align-items:center}
+.paytbl div{padding:4px 0}.paytbl .hd{color:var(--mut);font-size:12px;font-weight:800}
+
+/* ===== WHEEL ===== */
+.wh-wrap{position:relative;width:min(84vw,330px);aspect-ratio:1;margin:6px auto}
+.wh-wrap canvas{width:100%;height:100%;transition:transform 5.2s cubic-bezier(.1,.8,.1,1);border-radius:50%;box-shadow:0 0 0 8px #7f1d1d,0 0 0 11px var(--gold),0 14px 30px rgba(0,0,0,.5)}
+.wh-ptr{position:absolute;top:-16px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--gold);filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.wh-hub{position:absolute;inset:40%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--sky) 60%,var(--sky3));display:grid;place-items:center;font-size:30px;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+
+/* ===== PLINKO ===== */
+.pk canvas{width:100%;display:block;border-radius:16px;background:radial-gradient(ellipse at 50% 0,#14406e,#0a1f3a)}
+
+/* ===== CRASH ===== */
+.cr canvas{width:100%;display:block;border-radius:16px;background:linear-gradient(180deg,#081a33,#0f2b52)}
+.cr-hist{display:flex;gap:5px;overflow:auto;margin-bottom:8px;scrollbar-width:none}
+.cr-hist span{flex:0 0 auto;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:900;background:var(--panel2)}
+.cr-hist .g{color:var(--green)}.cr-hist .r{color:#fca5a5}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<div id="login" class="hidden">
+  <div class="lbox">
+    <div class="bigmark">🎄</div>
+    <h1>Charity<b>Vegas</b></h1>
+    <p>Vánoční charitativní kasino naší školy ❤️</p>
+    <button class="gbtn" id="gbtn"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Přihlásit se přes Google</button>
+    <div id="demobox" class="demobox hidden"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="logo" id="home"><div class="mark">❄️</div><span>Charity<b>Vegas</b></span></div>
+    <div class="bal" id="bal"><div class="coin">★</div><span id="balv">0</span></div>
+    <button id="mebtn"></button>
+  </header>
+  <div class="lights" id="lights"></div>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ==========================================================
+   CharityVegas – sdílené jádro (vkládá se do index.html i admin.html)
+   ========================================================== */
+
+/* ---------- 1) NASTAVENÍ – sem vlož konfiguraci z Firebase ---------- */
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+const MAIN_ADMIN_EMAIL = "cipror9@gmail.com";
+const FB_VER = "10.12.2";
+
+/* ---------- 2) Hry a výchozí nastavení ---------- */
+const GAMES = {
+  blackjack: { name: "Blackjack",        icon: "🃏", tag: "Karty",   desc: "Dojdi co nejblíž k 21 a poraz krupiéra." },
+  roulette:  { name: "Ruleta",           icon: "🎡", tag: "Klasika", desc: "Evropská ruleta s jednou nulou." },
+  dice:      { name: "Kostky",           icon: "🎲", tag: "Rychlé",  desc: "Dvě kostky, tipni si součet." },
+  slots:     { name: "Vánoční automat",  icon: "🎰", tag: "Automat", desc: "5 válců, 10 linií, sváteční symboly." },
+  wheel:     { name: "Kolo štěstí",      icon: "🎯", tag: "Kolo",    desc: "Roztoč kolo a chyť násobitel." },
+  plinko:    { name: "Plinko",           icon: "🔮", tag: "Arkáda",  desc: "Pusť kuličku a sleduj, kam dopadne." },
+  crash:     { name: "Santův let",       icon: "🛷", tag: "Crash",   desc: "Násobitel roste, vyber dřív, než sáně spadnou." }
+};
+const GAME_ORDER = ["blackjack", "roulette", "slots", "dice", "wheel", "plinko", "crash"];
+const DEFAULT_GAME = { enabled: true, rtp: 95, maxBet: 100, maxWin: 2000 };
+function defaultConfig() {
+  const games = {};
+  GAME_ORDER.forEach(g => games[g] = { ...DEFAULT_GAME });
+  return { open: true, games };
+}
+function mergeConfig(c) {
+  const d = defaultConfig();
+  if (!c) return d;
+  const out = { open: c.open !== false, games: {} };
+  GAME_ORDER.forEach(g => out.games[g] = { ...d.games[g], ...((c.games || {})[g] || {}) });
+  return out;
+}
+
+/* ---------- 3) Matematika RTP (u každé hry zvlášť, bez limitu) ---------- */
+const RTP = {
+  r(cfg) { return Math.max(0, Number(cfg.rtp) || 0) / 100; },
+
+  /* Ruleta – výplata (celkem vč. vkladu) pro sázku pokrývající n čísel z 37 */
+  roulette(cfg, n) { return this.r(cfg) * 37 / n; },
+
+  /* Kostky – výplata = RTP / pravděpodobnost */
+  diceProb: (() => { const p = {}; for (let s = 2; s <= 12; s++) p[s] = (6 - Math.abs(7 - s)) / 36; return p; })(),
+  dice(cfg, prob) { return this.r(cfg) / prob; },
+
+  /* Automat – válce, symboly, výherní tabulka (v násobcích sázky na linii) */
+  SLOT_SYMS: [
+    { s: "🍪", w: 10, pay: [0, 0, 0, 2, 5, 15] },
+    { s: "🔔", w: 9,  pay: [0, 0, 0, 3, 8, 20] },
+    { s: "🧦", w: 8,  pay: [0, 0, 0, 4, 10, 30] },
+    { s: "⭐", w: 7,  pay: [0, 0, 0, 5, 15, 50] },
+    { s: "🎄", w: 5,  pay: [0, 0, 0, 8, 25, 80] },
+    { s: "🎁", w: 4,  pay: [0, 0, 0, 10, 40, 150] },
+    { s: "🦌", w: 3,  pay: [0, 0, 0, 15, 60, 250] },
+    { s: "🎅", w: 2,  pay: [0, 0, 0, 25, 100, 500] },
+    { s: "❤️", w: 1,  pay: [0, 0, 0, 50, 250, 1500] }
+  ],
+  slotBase() {
+    const W = this.SLOT_SYMS.reduce((a, x) => a + x.w, 0);
+    let e = 0;
+    this.SLOT_SYMS.forEach(x => {
+      const p = x.w / W;
+      e += Math.pow(p, 3) * (1 - p) * x.pay[3] + Math.pow(p, 4) * (1 - p) * x.pay[4] + Math.pow(p, 5) * x.pay[5];
+    });
+    return e; // očekávaná výplata jedné linie v násobcích sázky na linii = RTP celé hry
+  },
+  slotScale(cfg) { return this.r(cfg) / this.slotBase(); },
+
+  /* Kolo štěstí – 30 políček */
+  WHEEL_BASE: [0, 1.5, 0, 2, 0, 1.5, 0, 3, 0, 1.5, 0, 2, 0, 5, 0, 1.5, 0, 2, 0, 1.5, 0, 3, 0, 1.5, 0, 2, 0, 1.5, 0, 10],
+  wheel(cfg) {
+    const base = this.WHEEL_BASE.reduce((a, b) => a + b, 0) / this.WHEEL_BASE.length;
+    const k = this.r(cfg) / base;
+    return this.WHEEL_BASE.map(v => v * k);
+  },
+
+  /* Plinko – 12 řad, binomické rozdělení */
+  PLINKO_ROWS: 12,
+  PLINKO_BASE: {
+    low:  [10, 3, 1.6, 1.4, 1.1, 1, 0.5, 1, 1.1, 1.4, 1.6, 3, 10],
+    mid:  [33, 11, 4, 2, 1.1, 0.6, 0.3, 0.6, 1.1, 2, 4, 11, 33],
+    high: [170, 24, 8.1, 2, 0.7, 0.2, 0.2, 0.2, 0.7, 2, 8.1, 24, 170]
+  },
+  plinkoProbs() {
+    const n = this.PLINKO_ROWS, out = [];
+    const C = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
+    for (let k = 0; k <= n; k++) out.push(C(n, k) / Math.pow(2, n));
+    return out;
+  },
+  plinko(cfg, risk) {
+    const p = this.plinkoProbs(), t = this.PLINKO_BASE[risk];
+    const base = t.reduce((a, v, i) => a + v * p[i], 0);
+    const k = this.r(cfg) / base;
+    return t.map(v => v * k);
+  },
+
+  /* Crash – P(let dosáhne x) = min(1, RTP / x) */
+  crashPoint(cfg) {
+    const u = 1 - Math.random();               // (0,1]
+    const x = this.r(cfg) / u;
+    if (x < 1) return 1;
+    return Math.min(1000, Math.floor(x * 100) / 100);
+  },
+
+  /* Blackjack – škálování zisku z výhry (koeficienty ze simulace základní strategie) */
+  BJ_A: 0.5297, BJ_B: 0.4648,
+  bj(cfg) {
+    const s = Math.max(-1, (this.r(cfg) - this.BJ_A) / this.BJ_B);
+    return { win: 1 + s, bj: Math.max(0, 1 + 1.5 * s), s };
+  }
+};
+
+/* Zaokrouhlení výplaty + omezovač max. výplaty */
+function settleWin(cfg, raw) {
+  let w = Math.round(raw);
+  if (w < 0) w = 0;
+  if (cfg.maxWin > 0 && w > cfg.maxWin) w = cfg.maxWin;
+  return w;
+}
+function fmt(n) { return Math.round(n).toLocaleString("cs-CZ"); }
+function fmtX(x) { return x >= 100 ? Math.round(x) + "" : x >= 10 ? x.toFixed(1).replace(".0", "") : x.toFixed(2).replace(/0$/, "").replace(/\.0$/, ""); }
+
+/* ---------- 4) Datová vrstva: Firebase nebo Demo ---------- */
+const IS_DEMO = !FIREBASE_CONFIG.apiKey || /[?&]demo\b/.test(location.search);
+
+/* ===== DEMO (vše v localStorage, sdílené mezi index.html a admin.html) ===== */
+const DemoStore = (() => {
+  const KEY = "cv_demo_v1", ME = "cv_demo_me";
+  const subs = { me: [], cfg: [], users: [], rounds: [], auth: [] };
+  function seed() {
+    const now = Date.now();
+    const mk = (uid, name, email, points, role) => ({ uid, name, email, photo: "", points, role, blocked: false, createdAt: now });
+    return {
+      users: {
+        main: mk("main", "Richard (ty)", MAIN_ADMIN_EMAIL, 1000, "admin"),
+        u1: mk("u1", "Anička Nováková", "anicka@demo.cz", 250, "player"),
+        u2: mk("u2", "Tomáš Dvořák", "tomas@demo.cz", 120, "player"),
+        u3: mk("u3", "Klára Svobodová", "klara@demo.cz", 0, "player"),
+        u4: mk("u4", "Pomocník Petr", "petr@demo.cz", 50, "helper")
+      },
+      config: defaultConfig(), rounds: [], log: []
+    };
+  }
+  let db;
+  function load() { try { db = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { db = seed(); } db.config = mergeConfig(db.config); }
+  function save() { localStorage.setItem(KEY, JSON.stringify(db)); fire(); }
+  function fire() {
+    const me = localStorage.getItem(ME);
+    subs.me.forEach(f => f(db.users[me] || null));
+    subs.cfg.forEach(f => f(db.config));
+    subs.users.forEach(f => f(Object.values(db.users)));
+    subs.rounds.forEach(f => f(db.rounds.slice(0, 60)));
+  }
+  window.addEventListener("storage", e => { if (e.key === KEY) { load(); fire(); } if (e.key === ME) authFire(); });
+  function authFire() {
+    const me = localStorage.getItem(ME), u = db.users[me];
+    subs.auth.forEach(f => f(u ? { uid: u.uid, name: u.name, email: u.email, photo: "" } : null));
+  }
+  load();
+  return {
+    mode: "demo",
+    demoUsers() { return Object.values(db.users); },
+    demoLogin(uid) { localStorage.setItem(ME, uid); authFire(); },
+    demoReset() { db = seed(); save(); },
+    onAuth(cb) { subs.auth.push(cb); setTimeout(authFire, 0); },
+    async signIn() { /* UI ukáže výběr demo hráče */ },
+    async signOut() { localStorage.removeItem(ME); authFire(); },
+    async ensureProfile(a) { return db.users[a.uid]; },
+    watchMe(uid, cb) { subs.me.push(cb); cb(db.users[uid] || null); return () => { subs.me = subs.me.filter(f => f !== cb); }; },
+    watchConfig(cb) { subs.cfg.push(cb); cb(db.config); },
+    async change(uid, delta, game) {
+      load(); const u = db.users[uid];
+      if (!u) throw new Error("Hráč neexistuje");
+      if (u.points + delta < 0) throw new Error("Nedostatek bodů");
+      u.points += delta; u.lastGame = game; save();
+    },
+    async logRound(r) { load(); db.rounds.unshift({ ...r, id: Math.random().toString(36).slice(2), ts: Date.now() }); db.rounds = db.rounds.slice(0, 500); save(); },
+    /* admin */
+    watchUsers(cb) { subs.users.push(cb); cb(Object.values(db.users)); },
+    watchRounds(cb) { subs.rounds.push(cb); cb(db.rounds.slice(0, 60)); },
+    async adminAdjust(uid, delta, by) { load(); const u = db.users[uid]; u.points = Math.max(0, u.points + delta); db.log.unshift({ uid, delta, by, ts: Date.now() }); save(); },
+    async adminSet(uid, val, by) { load(); const u = db.users[uid]; db.log.unshift({ uid, delta: val - u.points, by, ts: Date.now() }); u.points = Math.max(0, val); save(); },
+    async bulkAdd(uids, delta, by) { load(); uids.forEach(id => { const u = db.users[id]; if (u) u.points = Math.max(0, u.points + delta); }); save(); },
+    async setRole(uid, role) { load(); db.users[uid].role = role; save(); },
+    async setBlocked(uid, b) { load(); db.users[uid].blocked = b; save(); },
+    async saveConfig(cfg) { load(); db.config = mergeConfig(cfg); save(); },
+    async gameStats() {
+      load(); const s = {};
+      GAME_ORDER.forEach(g => s[g] = { bet: 0, win: 0, n: 0 });
+      db.rounds.forEach(r => { if (s[r.game]) { s[r.game].bet += r.bet; s[r.game].win += r.win; s[r.game].n++; } });
+      return s;
+    }
+  };
+})();
+
+/* ===== FIREBASE ===== */
+const FireStore = (() => {
+  let fb = null, app, auth, fs, A, F;
+  async function boot() {
+    if (fb) return fb;
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [m1, m2, m3] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+    app = m1.initializeApp(FIREBASE_CONFIG); A = m2; F = m3;
+    auth = A.getAuth(app); fs = F.getFirestore(app);
+    try { await A.setPersistence(auth, A.browserLocalPersistence); } catch (e) {}
+    fb = true; return fb;
+  }
+  const userRef = uid => F.doc(fs, "users", uid);
+  const cfgRef = () => F.doc(fs, "config", "main");
+  return {
+    mode: "firebase",
+    boot,
+    onAuth(cb) {
+      boot().then(() => {
+        A.getRedirectResult(auth).catch(() => {});
+        A.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, name: u.displayName || u.email, email: u.email, photo: u.photoURL || "" } : null));
+      }).catch(e => { console.error(e); cb(null); });
+    },
+    async signIn() {
+      await boot();
+      const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+      try { await A.signInWithPopup(auth, p); }
+      catch (e) {
+        if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request"].includes(e.code)) await A.signInWithRedirect(auth, p);
+        else if (e.code !== "auth/popup-closed-by-user") throw e;
+      }
+    },
+    async signOut() { await boot(); await A.signOut(auth); },
+    async ensureProfile(a) {
+      const ref = userRef(a.uid), snap = await F.getDoc(ref);
+      if (!snap.exists()) {
+        await F.setDoc(ref, {
+          uid: a.uid, name: a.name || "Hráč", email: a.email || "", photo: a.photo || "",
+          points: 0, role: a.email === MAIN_ADMIN_EMAIL ? "admin" : "player", blocked: false,
+          createdAt: F.serverTimestamp()
+        });
+      }
+      if (a.email === MAIN_ADMIN_EMAIL) {
+        const c = await F.getDoc(cfgRef());
+        if (!c.exists()) await F.setDoc(cfgRef(), defaultConfig());
+      }
+    },
+    watchMe(uid, cb) { return F.onSnapshot(userRef(uid), s => cb(s.exists() ? s.data() : null)); },
+    watchConfig(cb) { boot().then(() => F.onSnapshot(cfgRef(), s => cb(mergeConfig(s.exists() ? s.data() : null)), () => cb(defaultConfig()))); },
+    async change(uid, delta, game) {
+      await F.updateDoc(userRef(uid), { points: F.increment(delta), lastGame: game });
+    },
+    async logRound(r) { try { await F.addDoc(F.collection(fs, "rounds"), { ...r, ts: F.serverTimestamp() }); } catch (e) { console.warn(e); } },
+    /* admin */
+    watchUsers(cb) { return F.onSnapshot(F.collection(fs, "users"), s => cb(s.docs.map(d => ({ ...d.data(), uid: d.id })))); },
+    watchRounds(cb) {
+      const q = F.query(F.collection(fs, "rounds"), F.orderBy("ts", "desc"), F.limit(60));
+      return F.onSnapshot(q, s => cb(s.docs.map(d => { const x = d.data(); return { ...x, id: d.id, ts: x.ts ? x.ts.toMillis() : Date.now() }; })));
+    },
+    async adminAdjust(uid, delta, by) {
+      await F.updateDoc(userRef(uid), { points: F.increment(delta) });
+      F.addDoc(F.collection(fs, "adminLog"), { uid, delta, by, ts: F.serverTimestamp() }).catch(() => {});
+    },
+    async adminSet(uid, val, by) {
+      await F.updateDoc(userRef(uid), { points: Math.max(0, Math.round(val)) });
+      F.addDoc(F.collection(fs, "adminLog"), { uid, set: val, by, ts: F.serverTimestamp() }).catch(() => {});
+    },
+    async bulkAdd(uids, delta, by) {
+      for (let i = 0; i < uids.length; i += 400) {
+        const b = F.writeBatch(fs);
+        uids.slice(i, i + 400).forEach(id => b.update(userRef(id), { points: F.increment(delta) }));
+        await b.commit();
+      }
+      F.addDoc(F.collection(fs, "adminLog"), { bulk: uids.length, delta, by, ts: F.serverTimestamp() }).catch(() => {});
+    },
+    async setRole(uid, role) { await F.updateDoc(userRef(uid), { role }); },
+    async setBlocked(uid, b) { await F.updateDoc(userRef(uid), { blocked: b }); },
+    async saveConfig(cfg) { await F.setDoc(cfgRef(), mergeConfig(cfg)); },
+    async gameStats() {
+      const s = {};
+      await Promise.all(GAME_ORDER.map(async g => {
+        try {
+          const q = F.query(F.collection(fs, "rounds"), F.where("game", "==", g));
+          const r = await F.getAggregateFromServer(q, { bet: F.sum("bet"), win: F.sum("win"), n: F.count() });
+          s[g] = r.data();
+        } catch (e) { s[g] = { bet: 0, win: 0, n: 0 }; }
+      }));
+      return s;
+    }
+  };
+})();
+
+const Store = IS_DEMO ? DemoStore : FireStore;
+
+/* ---------- 5) Drobnosti UI sdílené oběma stránkami ---------- */
+function $(s, r = document) { return r.querySelector(s); }
+function $$(s, r = document) { return [...r.querySelectorAll(s)]; }
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const k in attrs) {
+    if (k === "class") el.className = attrs[k];
+    else if (k === "html") el.innerHTML = attrs[k];
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), attrs[k]);
+    else el.setAttribute(k, attrs[k]);
+  }
+  kids.flat().forEach(c => c != null && el.append(c.nodeType ? c : document.createTextNode(c)));
+  return el;
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function toast(msg, type = "") {
+  let box = $("#toasts"); if (!box) { box = h("div", { id: "toasts" }); document.body.append(box); }
+  const t = h("div", { class: "toast " + type }, msg); box.append(t);
+  setTimeout(() => t.classList.add("out"), 2600); setTimeout(() => t.remove(), 3000);
+}
+function initials(n) { return String(n || "?").split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase(); }
+function avatar(u, cls = "av") {
+  if (u && u.photo) return h("img", { class: cls, src: u.photo, alt: "", referrerpolicy: "no-referrer" });
+  const hue = [...String(u && u.uid || "x")].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+  return h("div", { class: cls, style: `background:hsl(${hue} 60% 45%)` }, initials(u && u.name));
+}
+/* Sněžení na pozadí */
+function startSnow(canvas, count = 70) {
+  const ctx = canvas.getContext("2d"); let W, H, flakes = [];
+  function rs() { W = canvas.width = innerWidth * devicePixelRatio; H = canvas.height = innerHeight * devicePixelRatio; }
+  rs(); addEventListener("resize", rs);
+  for (let i = 0; i < count; i++) flakes.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2.2 + .6, s: Math.random() * .4 + .15, d: Math.random() * 6.28 });
+  (function loop() {
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = "rgba(255,255,255,.8)";
+    flakes.forEach(f => {
+      f.y += f.s / 600; f.d += .01; f.x += Math.sin(f.d) / 4000;
+      if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+      ctx.beginPath(); ctx.arc(f.x * W, f.y * H, f.r * devicePixelRatio, 0, 6.283); ctx.fill();
+    });
+    requestAnimationFrame(loop);
+  })();
+}
+
+</script>
+<script>
+/* ==========================================================
+   CharityVegas – hráčská aplikace
+   ========================================================== */
+let ME = null, PROFILE = null, CFG = defaultConfig(), CUR = null, CLEAN = null;
+const myHistory = [];
+
+/* ---------- Zvuky (WebAudio, bez souborů) ---------- */
+const SND = (() => {
+  let ctx, on = localStorage.getItem("cv_snd") !== "0";
+  function c() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); return ctx; }
+  function tone(f, d = .08, type = "sine", v = .08, delay = 0) {
+    if (!on) return; try {
+      const a = c(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + delay;
+      o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02);
+    } catch (e) {}
+  }
+  return {
+    get on() { return on; }, toggle() { on = !on; localStorage.setItem("cv_snd", on ? "1" : "0"); return on; },
+    click() { tone(660, .05, "triangle", .05); },
+    tick() { tone(1200, .025, "square", .025); },
+    card() { tone(300, .06, "triangle", .06); },
+    lose() { tone(220, .18, "sawtooth", .04); tone(160, .25, "sawtooth", .04, .12); },
+    win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .16, "triangle", .07, i * .09)); },
+    big() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, .2, "triangle", .08, i * .1)); },
+    boom() { tone(90, .5, "sawtooth", .1); tone(60, .6, "square", .06, .05); }
+  };
+})();
+
+/* ---------- Herní API pro jednotlivé hry ---------- */
+const G = {
+  cfg(game) { return CFG.games[game]; },
+  isOpen(game) { return CFG.open && CFG.games[game].enabled; },
+  bal() { return PROFILE ? PROFILE.points : 0; },
+  async stake(game, amount) {
+    const c = CFG.games[game]; amount = Math.floor(amount);
+    if (!G.isOpen(game)) throw new Error("Hra je právě zavřená");
+    if (PROFILE.blocked) throw new Error("Účet je pozastaven");
+    if (!(amount >= 1)) throw new Error("Minimální sázka je 1 bod");
+    if (c.maxBet > 0 && amount > c.maxBet) throw new Error(`Maximální sázka je ${fmt(c.maxBet)} bodů`);
+    if (amount > G.bal()) throw new Error("Nemáš dost bodů");
+    await Store.change(ME.uid, -amount, game);
+    bump("down");
+  },
+  async pay(game, bet, raw, detail = "", quiet = false) {
+    const c = CFG.games[game], win = settleWin(c, raw);
+    if (win > 0) { await Store.change(ME.uid, win, game); bump("up"); }
+    Store.logRound({ uid: ME.uid, name: PROFILE.name || ME.name, game, bet, win, detail: String(detail).slice(0, 80) });
+    myHistory.unshift({ game, bet, win, ts: Date.now() }); if (myHistory.length > 30) myHistory.pop();
+    if (win >= bet * 10 && win >= 50) bigWin(win); else if (quiet) { if (win > bet) SND.click(); } else if (win > bet) SND.win(); else if (win === 0) SND.lose();
+    return win;
+  },
+  capNote(game) { const c = CFG.games[game]; return c.maxWin > 0 ? ` · max. výplata ${fmt(c.maxWin)}` : ""; }
+};
+function err(e) { console.warn(e); toast(e.message || "Něco se pokazilo", "err"); }
+function bump(cls) { const b = $("#bal"); b.classList.remove("up", "down"); void b.offsetWidth; b.classList.add(cls); }
+function bigWin(amount) {
+  SND.big();
+  const o = h("div", { class: "bigwin" }, h("div", { class: "card" }, h("div", {}, "VELKÁ VÝHRA"), h("b", {}, "+" + fmt(amount))));
+  document.body.append(o); setTimeout(() => o.remove(), 2500);
+  const em = ["❄️", "🎁", "⭐", "❤️", "🎄", "✨"];
+  for (let i = 0; i < 40; i++) {
+    const c = h("div", { class: "conf", style: `left:${Math.random() * 100}vw;animation-duration:${2 + Math.random() * 2}s;animation-delay:${Math.random() * .6}s;font-size:${18 + Math.random() * 18}px` }, em[i % em.length]);
+    document.body.append(c); setTimeout(() => c.remove(), 5000);
+  }
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* Komponenta sázky */
+function betControl(game, init = 10, label = "Sázka") {
+  const inp = h("input", { type: "number", inputmode: "numeric", min: "1", value: String(init) });
+  const clamp = v => { const c = G.cfg(game); v = Math.max(1, Math.floor(Number(v) || 1)); if (c.maxBet > 0) v = Math.min(v, c.maxBet); return v; };
+  const set = v => { inp.value = clamp(v); SND.click(); };
+  inp.addEventListener("change", () => inp.value = clamp(inp.value));
+  const el = h("div", { class: "betbox" },
+    h("div", { class: "betrow" }, h("span", { class: "lbl" }, label),
+      h("div", { class: "betin" }, h("button", { onclick: () => set(+inp.value - (+inp.value > 10 ? 10 : 1)) }, "−"), inp, h("button", { onclick: () => set(+inp.value + (+inp.value >= 10 ? 10 : 1)) }, "+"))),
+    h("div", { class: "quick" },
+      h("button", { onclick: () => set(+inp.value / 2) }, "½"), h("button", { onclick: () => set(+inp.value * 2) }, "2×"),
+      h("button", { onclick: () => set(10) }, "10"), h("button", { onclick: () => set(50) }, "50"),
+      h("button", { onclick: () => set(Math.max(1, Math.min(G.bal(), G.cfg(game).maxBet || G.bal()))) }, "Max")));
+  return { el, get: () => clamp(inp.value), input: inp, lock(b) { $$("button,input", el).forEach(x => x.disabled = b); } };
+}
+
+/* ---------- Navigace ---------- */
+function go(view) {
+  if (CLEAN) { try { CLEAN(); } catch (e) {} CLEAN = null; }
+  if (CUR !== view) scrollTo(0, 0);
+  CUR = view;
+  const v = $("#view"); v.innerHTML = "";
+  if (view === "lobby") renderLobby(v); else renderGame(v, view);
+  try { history.replaceState(null, "", view === "lobby" ? location.pathname + location.search : "#" + view); } catch (e) { /* sandbox náhledu nepovoluje změnu adresy */ }
+}
+function renderLobby(v) {
+  const name = (PROFILE && PROFILE.name || "").split(" ")[0];
+  v.append(h("section", { class: "hero" },
+    h("h1", {}, "Veselé Vánoce", h("br"), name ? name + "! 🎄" : "a hodně štěstí! 🎄"),
+    h("p", {}, "Vítej ve vánočním kasinu charitativního dne. Hraj fér, bav se a pomáhej s námi."),
+    h("div", { class: "chips" }, h("span", { class: "chip" }, "❄️ " + GAME_ORDER.filter(g => G.isOpen(g)).length + " her otevřeno"), h("span", { class: "chip" }, "❤️ Charitativní den")),
+    h("div", { class: "deco" }, "🎅")));
+  if (PROFILE && PROFILE.points === 0) v.append(h("div", { class: "empty-note" }, "🎁 Zatím nemáš žádné body. Zastav se u organizátorů a nech si je připsat."));
+  if (!CFG.open) v.append(h("div", { class: "empty-note", style: "border-color:rgba(239,68,68,.6);color:#fecaca;background:rgba(239,68,68,.1)" }, "⏸️ Kasino je momentálně pozastavené. Za chvíli jsme zpět!"));
+  v.append(h("div", { class: "sec" }, h("h2", {}, "🎰 Hry"), h("span", {}, "Vyber si stůl")));
+  const grid = h("div", { class: "grid" });
+  GAME_ORDER.forEach((g, i) => {
+    const m = GAMES[g], open = G.isOpen(g);
+    grid.append(h("button", { class: "tile" + (i === 0 ? " big" : "") + (open ? "" : " off"), onclick: () => { SND.click(); go(g); } },
+      h("div", { class: "glowb" }), h("span", { class: "tg" }, open ? m.tag : "Zavřeno"),
+      h("div", { class: "ico" }, m.icon), h("div", {}, h("div", { class: "nm" }, m.name), h("div", { class: "ds" }, m.desc))));
+  });
+  v.append(grid);
+  v.append(h("div", { class: "charity" }, h("div", { class: "hrt" }, "❤️"),
+    h("div", {}, h("b", {}, "Hrajeme pro dobrou věc"), h("small", {}, "Charitativní den podporuje charitu, kterou vybrala naše škola. Děkujeme, že jsi s námi!"))));
+}
+function renderGame(v, g) {
+  const m = GAMES[g], c = G.cfg(g);
+  const info = h("div", { class: "info" });
+  const upd = () => { const c = G.cfg(g); info.innerHTML = `max. sázka <b>${c.maxBet > 0 ? fmt(c.maxBet) : "∞"}</b>${c.maxWin > 0 ? "<br>max. výplata " + fmt(c.maxWin) : ""}`; };
+  upd();
+  v.append(h("div", { class: "gh" }, h("button", { class: "back", onclick: () => go("lobby") }, "‹"), h("h2", {}, m.icon + " " + m.name), info));
+  const stage = h("div", { class: "stage" }); v.append(stage);
+  const closed = h("div", { class: "closed hidden" }, h("div", {}, "🔒", h("b", {}, "Hra je teď zavřená"), h("small", { style: "color:var(--mut)" }, "Organizátoři ji brzy zase otevřou.")));
+  stage.append(closed);
+  const body = h("div"); stage.append(body);
+  const ui = GAME_UI[g](body, g);
+  const refresh = () => { upd(); closed.classList.toggle("hidden", G.isOpen(g) || ui.busy?.()); if (ui.onCfg) ui.onCfg(); };
+  refresh();
+  ACTIVE_REFRESH = refresh;
+  CLEAN = () => { ACTIVE_REFRESH = null; if (ui.destroy) ui.destroy(); };
+}
+let ACTIVE_REFRESH = null;
+
+/* ==========================================================
+   HRY
+   ========================================================== */
+const GAME_UI = {};
+
+/* ---------- BLACKJACK ---------- */
+GAME_UI.blackjack = (root, g) => {
+  const SU = ["♠", "♥", "♦", "♣"], RK = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+  const draw = () => { const r = RK[Math.floor(Math.random() * 13)], s = SU[Math.floor(Math.random() * 4)]; return { r, s, v: r === "A" ? 1 : ["J", "Q", "K"].includes(r) ? 10 : +r }; };
+  const score = cs => { let t = 0, a = 0; cs.forEach(c => { t += c.v === 1 ? 11 : c.v; if (c.v === 1) a++; }); while (t > 21 && a) { t -= 10; a--; } return { t, soft: a > 0 }; };
+  const isBJ = cs => cs.length === 2 && score(cs).t === 21;
+  let st = null, busy = false;
+  const payInfo = h("div", { style: "text-align:center;font-size:12px;color:var(--mut);margin-top:8px" });
+  const felt = h("div", { class: "felt" });
+  const res = h("div", { class: "result" });
+  const bet = betControl(g, 10);
+  const deal = h("button", { class: "cta", onclick: start }, "Rozdat karty");
+  const acts = h("div", { class: "btnrow hidden" });
+  const bHit = h("button", { class: "cta", onclick: () => act("hit") }, "Další");
+  const bStand = h("button", { class: "cta gold", onclick: () => act("stand") }, "Stát");
+  const bDbl = h("button", { class: "cta green", onclick: () => act("double") }, "2×");
+  const bSplit = h("button", { class: "cta red", onclick: () => act("split") }, "Rozdělit");
+  acts.append(bHit, bStand, bDbl, bSplit);
+  root.append(felt, res, acts, h("div", { id: "bjbet" }, bet.el, deal), payInfo);
+  function onCfg() { const p = RTP.bj(G.cfg(g)); payInfo.textContent = `Výhra vyplácí ×${fmtX(p.win)} · Blackjack ×${fmtX(p.bj)} · remíza vrací sázku · krupiér stojí na 17${G.capNote(g)}`; }
+  function cardEl(c, hidden) {
+    if (hidden) return h("div", { class: "card back" });
+    const red = c.s === "♥" || c.s === "♦";
+    return h("div", { class: "card" + (red ? " red" : "") }, h("span", { class: "c1" }, c.r, h("br"), c.s), h("span", { class: "c2" }, c.s));
+  }
+  function render(reveal) {
+    felt.innerHTML = "";
+    const ds = reveal ? score(st.dealer).t : score([st.dealer[0]]).t;
+    felt.append(h("div", { class: "bj-zone" }, h("div", { class: "cards" }, st.dealer.map((c, i) => cardEl(c, i === 1 && !reveal))), h("div", { class: "bj-score" }, "Krupiér " + ds)));
+    felt.append(h("div", { class: "arc" }, "BLACKJACK PLATÍ ×" + fmtX(RTP.bj(G.cfg(g)).bj) + " · ❄ · POJIŠTĚNÍ SE NENABÍZÍ"));
+    const hz = h("div", { class: "bj-hands" });
+    st.hands.forEach((hd, i) => {
+      const sc = score(hd.cards);
+      hz.append(h("div", { class: "bj-hand" + (i === st.idx && !st.done && st.hands.length > 1 ? " act" : "") },
+        h("div", { class: "cards" }, hd.cards.map(c => cardEl(c))),
+        h("div", { class: "bj-score" }, (sc.soft && sc.t < 21 ? "měkké " : "") + sc.t + " · " + fmt(hd.bet) + " b."),
+        hd.tag ? h("span", { class: "bj-tag " + hd.tag[0] }, hd.tag[1]) : null));
+    });
+    felt.append(h("div", { class: "bj-zone", style: "margin-top:16px" }, hz));
+  }
+  function idle() {
+    felt.innerHTML = ""; felt.append(h("div", { style: "display:grid;place-items:center;min-height:300px;text-align:center;color:rgba(224,244,255,.6)" },
+      h("div", {}, h("div", { style: "font-size:60px" }, "🃏"), h("b", { style: "font-size:18px;color:var(--txt)" }, "Vánoční Blackjack"), h("div", { style: "font-size:13px;margin-top:4px" }, "Nastav sázku a rozdej karty"))));
+  }
+  function buttons() {
+    const hd = st.hands[st.idx];
+    const two = hd.cards.length === 2;
+    bDbl.disabled = !(two && !hd.splitAce) || busy;
+    bSplit.disabled = !(two && st.hands.length === 1 && hd.cards[0].v === hd.cards[1].v) || busy;
+    bHit.disabled = bStand.disabled = busy;
+  }
+  async function start() {
+    if (busy) return; const b = bet.get();
+    try { busy = true; deal.disabled = true; await G.stake(g, b); } catch (e) { busy = false; deal.disabled = false; return err(e); }
+    res.textContent = ""; res.className = "result";
+    st = { dealer: [draw(), draw()], hands: [{ cards: [draw(), draw()], bet: b }], idx: 0, total: b, done: false };
+    $("#bjbet").classList.add("hidden"); acts.classList.remove("hidden");
+    render(false); SND.card();
+    const d = st.dealer, peek = d[0].v === 1 || d[0].v === 10;
+    if (isBJ(st.hands[0].cards) || (peek && isBJ(d))) { busy = false; return finish(); }
+    busy = false; buttons();
+  }
+  async function act(a) {
+    if (busy || !st || st.done) return;
+    const hd = st.hands[st.idx]; SND.card();
+    if (a === "hit") { hd.cards.push(draw()); if (score(hd.cards).t >= 21) return next(); }
+    if (a === "stand") return next();
+    if (a === "double") {
+      try { busy = true; buttons(); await G.stake(g, hd.bet); } catch (e) { busy = false; buttons(); return err(e); }
+      busy = false; st.total += hd.bet; hd.bet *= 2; hd.cards.push(draw()); return next();
+    }
+    if (a === "split") {
+      try { busy = true; buttons(); await G.stake(g, hd.bet); } catch (e) { busy = false; buttons(); return err(e); }
+      busy = false; st.total += hd.bet;
+      const c2 = hd.cards[1], ace = hd.cards[0].v === 1;
+      hd.cards = [hd.cards[0], draw()]; hd.splitAce = ace; hd.split = true;
+      st.hands.push({ cards: [c2, draw()], bet: hd.bet, splitAce: ace, split: true });
+      if (ace) { render(false); return finish(); }
+    }
+    render(false); buttons();
+  }
+  function next() {
+    if (st.idx < st.hands.length - 1) { st.idx++; const hd = st.hands[st.idx]; if (hd.splitAce) return next(); render(false); buttons(); return; }
+    finish();
+  }
+  async function finish() {
+    st.done = true; busy = true; acts.classList.add("hidden");
+    render(true);
+    const allBust = st.hands.every(hd => score(hd.cards).t > 21);
+    const pBJ = st.hands.length === 1 && isBJ(st.hands[0].cards);
+    if (!allBust && !pBJ && !isBJ(st.dealer)) {
+      while (score(st.dealer).t < 17) { await sleep(550); st.dealer.push(draw()); SND.card(); render(true); }
+    }
+    const p = RTP.bj(G.cfg(g)), d = score(st.dealer).t, dBJ = isBJ(st.dealer);
+    let raw = 0;
+    st.hands.forEach(hd => {
+      const s = score(hd.cards).t, bj = !hd.split && isBJ(hd.cards);
+      if (bj && !dBJ) { raw += hd.bet * p.bj; hd.tag = ["b", "BLACKJACK"]; }
+      else if (bj && dBJ) { raw += hd.bet; hd.tag = ["p", "Remíza"]; }
+      else if (s > 21) hd.tag = ["l", "Přetaženo"];
+      else if (dBJ) hd.tag = ["l", "Krupiér má BJ"];
+      else if (d > 21 || s > d) { raw += hd.bet * p.win; hd.tag = ["w", "Výhra"]; }
+      else if (s === d) { raw += hd.bet; hd.tag = ["p", "Remíza"]; }
+      else hd.tag = ["l", "Prohra"];
+    });
+    render(true);
+    try {
+      const w = await G.pay(g, st.total, raw, st.hands.map(x => score(x.cards).t).join("/") + " vs " + d);
+      res.textContent = w > st.total ? `Výhra +${fmt(w)} 🎉` : w === st.total ? `Vráceno ${fmt(w)}` : w > 0 ? `Vráceno ${fmt(w)}` : "Tentokrát to nevyšlo";
+      res.className = "result " + (w > st.total ? "win" : "lose");
+    } catch (e) { err(e); }
+    busy = false; deal.disabled = false;
+    $("#bjbet").classList.remove("hidden");
+  }
+  idle(); onCfg();
+  return { onCfg, busy: () => busy || (st && !st.done) };
+};
+
+/* ---------- RULETA ---------- */
+GAME_UI.roulette = (root, g) => {
+  const ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+  const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+  const col = n => n === 0 ? "g" : RED.has(n) ? "r" : "b";
+  const BETS = {
+    low: { l: "1–18", f: n => n >= 1 && n <= 18 }, even: { l: "Sudé", f: n => n && n % 2 === 0 }, red: { l: "♦ Červená", f: n => RED.has(n) },
+    black: { l: "♠ Černá", f: n => n && !RED.has(n) }, odd: { l: "Liché", f: n => n % 2 === 1 }, high: { l: "19–36", f: n => n >= 19 },
+    d1: { l: "1.–12.", f: n => n >= 1 && n <= 12 }, d2: { l: "13.–24.", f: n => n >= 13 && n <= 24 }, d3: { l: "25.–36.", f: n => n >= 25 },
+    c1: { l: "Sloupec 1", f: n => n && n % 3 === 1 }, c2: { l: "Sloupec 2", f: n => n && n % 3 === 2 }, c3: { l: "Sloupec 3", f: n => n && n % 3 === 0 }
+  };
+  const cover = k => /^\d+$/.test(k) ? 1 : k[0] === "d" || k[0] === "c" ? 12 : 18;
+  const hits = (k, n) => /^\d+$/.test(k) ? +k === n : BETS[k].f(n);
+  let chip = 10, bets = {}, last = [], spinning = false, rot = 0;
+  const cv = h("canvas", { width: 340, height: 340 });
+  const wheel = h("div", { class: "rl-wheel" }, h("div", { class: "ptr" }, "▼"), cv);
+  const big = h("div", { class: "num rl-big n-g" }, "–");
+  const lastEl = h("div", { class: "rl-last" });
+  const totalEl = h("div", { style: "font-size:13px;color:var(--mut);margin-top:6px" });
+  const payEl = h("div", { style: "font-size:11.5px;color:var(--mut);margin-top:4px;line-height:1.4" });
+  root.append(h("div", { class: "rl-top" }, wheel, h("div", { class: "rl-side" }, big, lastEl, totalEl, payEl)));
+  const res = h("div", { class: "result" });
+  const chips = h("div", { class: "chipsel" });
+  [1, 5, 10, 25, 50, 100].forEach(v => chips.append(h("button", { class: "cb" + v + (v === chip ? " on" : ""), "data-v": v, onclick: e => { chip = v; $$("button", chips).forEach(b => b.classList.toggle("on", +b.dataset.v === v)); SND.click(); } }, v)));
+  const board = h("div", { class: "board" });
+  const btn = {};
+  const mk = (k, cls, label) => { const b = h("button", { class: cls, onclick: () => place(k) }, label); btn[k] = b; return b; };
+  board.append(mk("0", "zero", "0"));
+  for (let r = 0; r < 12; r++) for (let c = 1; c <= 3; c++) { const n = r * 3 + c; board.append(mk(String(n), col(n), n)); }
+  ["c1", "c2", "c3", "d1", "d2", "d3", "low", "even", "high", "red", "odd", "black"].forEach(k => board.append(mk(k, "out", BETS[k].l)));
+  const spinBtn = h("button", { class: "cta", onclick: spin }, "Roztočit");
+  root.append(res, chips, board, h("div", { class: "btnrow" },
+    h("button", { class: "cta red", onclick: () => { if (!spinning) { bets = {}; paint(); } } }, "Smazat"),
+    h("button", { class: "cta gold", onclick: () => { if (!spinning) { for (const k in bets) bets[k] *= 2; paint(); } } }, "2× sázky")), spinBtn);
+  function total() { return Object.values(bets).reduce((a, b) => a + b, 0); }
+  function place(k) {
+    if (spinning) return; const c = G.cfg(g);
+    if (c.maxBet > 0 && total() + chip > c.maxBet) return toast(`Maximální sázka na otočku je ${fmt(c.maxBet)} bodů`, "err");
+    bets[k] = (bets[k] || 0) + chip; SND.click(); paint();
+  }
+  function paint() {
+    for (const k in btn) { const b = btn[k]; $(".chipon", b)?.remove(); if (bets[k]) b.append(h("span", { class: "chipon" }, bets[k])); }
+    totalEl.innerHTML = `Vsazeno: <b style="color:var(--txt)">${fmt(total())}</b>`;
+  }
+  function onCfg() { const c = G.cfg(g); payEl.textContent = `Výplata: číslo ×${fmtX(RTP.roulette(c, 1))} · tucet/sloupec ×${fmtX(RTP.roulette(c, 12))} · barva/sudé ×${fmtX(RTP.roulette(c, 18))}${G.capNote(g)}`; }
+  function drawWheel() {
+    const x = cv.getContext("2d"), R = 170, seg = Math.PI * 2 / 37;
+    x.clearRect(0, 0, 340, 340);
+    x.beginPath(); x.arc(R, R, R, 0, 7); x.fillStyle = "#5b3a1a"; x.fill();
+    ORDER.forEach((n, i) => {
+      const a0 = -Math.PI / 2 - seg / 2 + i * seg;
+      x.beginPath(); x.moveTo(R, R); x.arc(R, R, R - 12, a0, a0 + seg); x.closePath();
+      x.fillStyle = n === 0 ? "#15803d" : RED.has(n) ? "#c81e1e" : "#111827"; x.fill();
+      x.strokeStyle = "#e5c07b"; x.lineWidth = 1; x.stroke();
+      x.save(); x.translate(R, R); x.rotate(a0 + seg / 2 + Math.PI / 2); x.fillStyle = "#fff"; x.font = "bold 15px system-ui"; x.textAlign = "center"; x.fillText(n, 0, -R + 32); x.restore();
+    });
+    x.beginPath(); x.arc(R, R, 78, 0, 7); x.fillStyle = "#0b3257"; x.fill(); x.strokeStyle = "#e5c07b"; x.lineWidth = 4; x.stroke();
+    x.font = "54px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("❄️", R, R + 2);
+  }
+  async function spin() {
+    if (spinning) return; const t = total();
+    if (!t) return toast("Nejdřív polož žetony na stůl", "err");
+    try { spinning = true; spinBtn.disabled = true; await G.stake(g, t); } catch (e) { spinning = false; spinBtn.disabled = false; return err(e); }
+    $$(".win", board).forEach(b => b.classList.remove("win")); res.textContent = ""; res.className = "result";
+    const n = Math.floor(Math.random() * 37), idx = ORDER.indexOf(n);
+    const target = -idx * (360 / 37);
+    rot = rot - (rot % 360) - 360 * 6 + target - 360; cv.style.transform = `rotate(${rot}deg)`;
+    let tk = setInterval(() => SND.tick(), 120); setTimeout(() => clearInterval(tk), 3800);
+    await sleep(5100);
+    big.textContent = n; big.className = "num rl-big n-" + col(n);
+    last.unshift(n); last = last.slice(0, 12);
+    lastEl.innerHTML = ""; last.forEach(v => lastEl.append(h("span", { class: "n-" + col(v) }, v)));
+    let raw = 0; const c = G.cfg(g);
+    for (const k in bets) if (hits(k, n)) { raw += bets[k] * RTP.roulette(c, cover(k)); btn[k].classList.add("win"); }
+    btn[String(n)].classList.add("win");
+    try { const w = await G.pay(g, t, raw, "číslo " + n); res.textContent = w > 0 ? `Padlo ${n} · výhra +${fmt(w)} 🎉` : `Padlo ${n}`; res.className = "result " + (w > 0 ? "win" : "lose"); } catch (e) { err(e); }
+    spinning = false; spinBtn.disabled = false;
+  }
+  drawWheel(); paint(); onCfg();
+  return { onCfg, busy: () => spinning };
+};
+
+/* ---------- KOSTKY ---------- */
+GAME_UI.dice = (root, g) => {
+  const P = RTP.diceProb;
+  const OPTS = {
+    low: { l: "Pod 7", d: "2 až 6", p: 15 / 36, f: s => s < 7 }, seven: { l: "Přesně 7", d: "Šťastná sedma", p: 6 / 36, f: s => s === 7 },
+    high: { l: "Nad 7", d: "8 až 12", p: 15 / 36, f: s => s > 7 }, dbl: { l: "Dvojice", d: "Stejná čísla", p: 6 / 36, f: (s, a, b) => a === b }
+  };
+  let sel = "high", busy = false;
+  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  const mkDie = red => { const d = h("div", { class: "die" + (red ? " red" : "") }); for (let i = 0; i < 9; i++) d.append(h("i")); return d; };
+  const setDie = (d, v) => $$("i", d).forEach((p, i) => p.classList.toggle("on", PIPS[v].includes(i)));
+  const d1 = mkDie(false), d2 = mkDie(true); setDie(d1, 5); setDie(d2, 2);
+  const sum = h("div", { class: "dsum" }, "Součet ", h("b", {}, "7"));
+  const opts = h("div", { class: "dopts" }), sums = h("div", { class: "sums" });
+  const res = h("div", { class: "result" });
+  const bet = betControl(g, 10);
+  const roll = h("button", { class: "cta", onclick: go2 }, "Hodit kostkami");
+  root.append(h("div", { class: "dice-area" }, d1, d2), sum, res, opts,
+    h("div", { style: "font-size:12px;color:var(--mut);font-weight:700;margin:12px 2px 0" }, "Nebo tipni přesný součet:"), sums, bet.el, roll);
+  function paintOpts() {
+    const c = G.cfg(g); opts.innerHTML = ""; sums.innerHTML = "";
+    for (const k in OPTS) opts.append(h("button", { class: "dopt" + (sel === k ? " on" : ""), onclick: () => { sel = k; SND.click(); paintOpts(); } },
+      h("b", {}, OPTS[k].l), h("div", { style: "font-size:11.5px;color:var(--mut)" }, OPTS[k].d), h("small", {}, "×" + fmtX(RTP.dice(c, OPTS[k].p)))));
+    for (let s = 2; s <= 12; s++) { if (s === 7) continue; sums.append(h("button", { class: sel === "s" + s ? "on" : "", onclick: () => { sel = "s" + s; SND.click(); paintOpts(); } }, s, h("small", {}, "×" + fmtX(RTP.dice(c, P[s]))))); }
+    sums.append(h("button", { class: sel === "s7" ? "on" : "", onclick: () => { sel = "s7"; paintOpts(); } }, 7, h("small", {}, "×" + fmtX(RTP.dice(c, P[7])))));
+  }
+  async function go2() {
+    if (busy) return; const b = bet.get();
+    try { busy = true; roll.disabled = true; await G.stake(g, b); } catch (e) { busy = false; roll.disabled = false; return err(e); }
+    res.textContent = ""; res.className = "result";
+    d1.classList.add("roll"); d2.classList.add("roll");
+    const iv = setInterval(() => { setDie(d1, 1 + Math.floor(Math.random() * 6)); setDie(d2, 1 + Math.floor(Math.random() * 6)); SND.tick(); }, 90);
+    await sleep(1100); clearInterval(iv);
+    const a = 1 + Math.floor(Math.random() * 6), c2 = 1 + Math.floor(Math.random() * 6), s = a + c2;
+    d1.classList.remove("roll"); d2.classList.remove("roll"); setDie(d1, a); setDie(d2, c2);
+    $("b", sum).textContent = s;
+    const c = G.cfg(g); let p, ok;
+    if (sel[0] === "s") { const t = +sel.slice(1); p = P[t]; ok = s === t; } else { p = OPTS[sel].p; ok = OPTS[sel].f(s, a, c2); }
+    try { const w = await G.pay(g, b, ok ? b * RTP.dice(c, p) : 0, `${a}+${c2}`); res.textContent = w > 0 ? `Výhra +${fmt(w)} 🎉` : "Vedle, zkus to znovu"; res.className = "result " + (w > 0 ? "win" : "lose"); } catch (e) { err(e); }
+    busy = false; roll.disabled = false;
+  }
+  paintOpts();
+  return { onCfg: paintOpts, busy: () => busy };
+};
+
+/* ---------- VÁNOČNÍ AUTOMAT ---------- */
+GAME_UI.slots = (root, g) => {
+  const S = RTP.SLOT_SYMS, W = S.reduce((a, x) => a + x.w, 0);
+  const STRIP = []; S.forEach((x, i) => { for (let k = 0; k < x.w; k++) STRIP.push(i); });
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = STRIP.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [STRIP[i], STRIP[j]] = [STRIP[j], STRIP[i]]; }
+  const L = STRIP.length;
+  const LINES = [[1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2], [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [1, 0, 1, 2, 1]];
+  const LC = ["#fcd34d", "#38bdf8", "#22c55e", "#f472b6", "#a78bfa", "#fb923c", "#2dd4bf", "#f87171", "#facc15", "#60a5fa"];
+  let busy = false, stops = [0, 7, 14, 21, 28];
+  const rh = Math.min(240, Math.round(Math.min(innerWidth, 720) * .5));
+  const reels = h("div", { class: "reels", style: `--rh:${rh}px` });
+  const strips = [];
+  for (let r = 0; r < 5; r++) { const st = h("div", { class: "strip" }); strips.push(st); reels.append(h("div", { class: "reel" }, st)); }
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "lines-svg");
+  const res = h("div", { class: "result" });
+  const bet = betControl(g, 10, "Sázka");
+  const spinBtn = h("button", { class: "cta red", onclick: spin }, "🎰 Točit");
+  const lightsRow = () => { const d = h("div", { class: "cab-lights" }); for (let i = 0; i < 14; i++) d.append(h("i")); return d; };
+  const payBtn = h("button", { class: "pill", style: "margin:10px auto 0;display:flex", onclick: showPay }, "📜 Výherní tabulka");
+  root.append(h("div", { class: "cab" }, h("div", { class: "cab-title" }, "🎄 JINGLE JACKPOT 🎄", h("small", {}, "10 LINIÍ · ZLEVA DOPRAVA")), lightsRow(),
+    h("div", { class: "reels-wrap", style: "margin-top:8px" }, reels, svg), lightsRow()), res, bet.el, spinBtn, payBtn);
+  const cellH = rh / 3;
+  function fill(r, stop, extra = 0) {
+    const st = strips[r]; st.innerHTML = ""; st.style.transition = "none";
+    const seq = [];
+    for (let i = 0; i < extra; i++) seq.push(STRIP[Math.floor(Math.random() * L)]);
+    for (let k = 0; k < 3; k++) seq.push(STRIP[(stop + k) % L]);
+    seq.forEach(i => st.append(h("div", { class: "sym" }, S[i].s)));
+    return seq.length;
+  }
+  function grid() { return stops.map(s => [0, 1, 2].map(k => STRIP[(s + k) % L])); }
+  function showPay() {
+    const k = RTP.slotScale(G.cfg(g));
+    const t = h("div", { class: "paytbl" }, h("div", { class: "hd" }, ""), h("div", { class: "hd" }, "3×"), h("div", { class: "hd" }, "4×"), h("div", { class: "hd" }, "5×"));
+    [...S].reverse().forEach(x => { t.append(h("div", { style: "font-size:24px" }, x.s)); [3, 4, 5].forEach(n => t.append(h("div", { style: "font-weight:800" }, "×" + fmtX(x.pay[n] * k / 10)))); });
+    sheet(h("div", {}, h("h3", { style: "margin:0 0 4px" }, "Výherní tabulka"), h("p", { style: "color:var(--mut);margin:0 0 12px;font-size:13px" }, `Násobky celkové sázky za jednu linii. Platí 3+ stejné symboly zleva.`), t));
+  }
+  async function spin() {
+    if (busy) return; const b = bet.get();
+    try { busy = true; spinBtn.disabled = true; await G.stake(g, b); } catch (e) { busy = false; spinBtn.disabled = false; return err(e); }
+    svg.innerHTML = ""; res.textContent = ""; res.className = "result";
+    stops = stops.map(() => Math.floor(Math.random() * L));
+    const proms = stops.map((s, r) => new Promise(ok => {
+      const n = fill(r, s, 18 + r * 6), st = strips[r];
+      st.style.transform = "translateY(0)"; void st.offsetWidth;
+      st.style.transition = `transform ${1.1 + r * .35}s cubic-bezier(.2,.7,.25,1.04)`;
+      st.style.transform = `translateY(${-(n - 3) * cellH}px)`;
+      setTimeout(() => { SND.tick(); fill(r, s, 0); st.style.transform = "translateY(0)"; ok(); }, (1.1 + r * .35) * 1000 + 30);
+    }));
+    await Promise.all(proms);
+    const G5 = grid(), k = RTP.slotScale(G.cfg(g)), lb = b / 10;
+    let raw = 0; const wins = [];
+    LINES.forEach((ln, li) => {
+      const s0 = G5[0][ln[0]]; let n = 1;
+      while (n < 5 && G5[n][ln[n]] === s0) n++;
+      if (n >= 3) { raw += lb * S[s0].pay[n] * k; wins.push({ li, n }); }
+    });
+    const W2 = reels.getBoundingClientRect().width;
+    wins.forEach(({ li, n }) => {
+      const ln = LINES[li]; const pts = ln.map((row, r) => `${(r + .5) * W2 / 5},${(row + .5) * cellH}`).join(" ");
+      const pl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      pl.setAttribute("points", pts); pl.setAttribute("fill", "none"); pl.setAttribute("stroke", LC[li]); pl.setAttribute("stroke-width", "4"); pl.setAttribute("stroke-linecap", "round"); pl.setAttribute("opacity", ".85");
+      svg.append(pl);
+      for (let r = 0; r < n; r++) strips[r].children[ln[r]].classList.add("hit");
+    });
+    try { const w = await G.pay(g, b, raw, wins.length + " linií"); res.textContent = w > 0 ? `${wins.length}× linie · výhra +${fmt(w)} 🎉` : "Žádná výherní linie"; res.className = "result " + (w > 0 ? "win" : "lose"); } catch (e) { err(e); }
+    busy = false; spinBtn.disabled = false;
+  }
+  stops.forEach((s, r) => fill(r, s));
+  return { busy: () => busy };
+};
+
+/* ---------- KOLO ŠTĚSTÍ ---------- */
+GAME_UI.wheel = (root, g) => {
+  const N = RTP.WHEEL_BASE.length, seg = 360 / N;
+  const COLORS = { 0: "#1e3a5f", 1.5: "#0ea5e9", 2: "#22c55e", 3: "#a855f7", 5: "#f59e0b", 10: "#ef4444" };
+  let rot = 0, busy = false;
+  const cv = h("canvas", { width: 660, height: 660 });
+  const res = h("div", { class: "result" });
+  const bet = betControl(g, 10);
+  const btn = h("button", { class: "cta gold", onclick: spin }, "Roztočit kolo");
+  const legend = h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px" });
+  root.append(h("div", { class: "wh-wrap" }, h("div", { class: "wh-ptr" }), cv, h("div", { class: "wh-hub" }, "🎅")), legend, res, bet.el, btn);
+  function draw() {
+    const x = cv.getContext("2d"), R = 330, mult = RTP.wheel(G.cfg(g));
+    x.clearRect(0, 0, 660, 660);
+    RTP.WHEEL_BASE.forEach((b, i) => {
+      const a0 = (-90 - seg / 2 + i * seg) * Math.PI / 180, a1 = a0 + seg * Math.PI / 180;
+      x.beginPath(); x.moveTo(R, R); x.arc(R, R, R, a0, a1); x.closePath();
+      x.fillStyle = COLORS[b] || "#0ea5e9"; x.fill(); x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 2; x.stroke();
+      x.save(); x.translate(R, R); x.rotate(a0 + (a1 - a0) / 2 + Math.PI / 2);
+      x.fillStyle = "#fff"; x.textAlign = "center"; x.font = b ? "900 30px system-ui" : "34px serif";
+      x.fillText(b ? "×" + fmtX(mult[i]) : "❄️", 0, -R + 52); x.restore();
+    });
+    legend.innerHTML = "";
+    const seen = {}; RTP.WHEEL_BASE.forEach((b, i) => { if (b in seen) seen[b].n++; else seen[b] = { n: 1, m: mult[i] }; });
+    Object.keys(seen).sort((a, b) => a - b).forEach(b => legend.append(h("span", { class: "pill" }, h("i", { style: `width:10px;height:10px;border-radius:3px;background:${COLORS[b]}` }), (+b ? "×" + fmtX(seen[b].m) : "❄️ 0") + ` · ${seen[b].n}/${N}`)));
+  }
+  async function spin() {
+    if (busy) return; const b = bet.get();
+    try { busy = true; btn.disabled = true; await G.stake(g, b); } catch (e) { busy = false; btn.disabled = false; return err(e); }
+    res.textContent = ""; res.className = "result";
+    const i = Math.floor(Math.random() * N), mult = RTP.wheel(G.cfg(g));
+    const target = -i * seg + (Math.random() - .5) * seg * .6;
+    rot = rot - (((rot % 360) + 360) % 360) - 360 * 6 + target; cv.style.transform = `rotate(${rot}deg)`;
+    let tk = setInterval(() => SND.tick(), 110); setTimeout(() => clearInterval(tk), 4200);
+    await sleep(5300);
+    try { const w = await G.pay(g, b, b * mult[i], "×" + fmtX(mult[i])); res.textContent = w > 0 ? `×${fmtX(mult[i])} · +${fmt(w)} 🎉` : "❄️ Sněhová vločka – nic"; res.className = "result " + (w > b ? "win" : "lose"); } catch (e) { err(e); }
+    busy = false; btn.disabled = false;
+  }
+  draw();
+  return { onCfg: draw, busy: () => busy };
+};
+
+/* ---------- PLINKO ---------- */
+GAME_UI.plinko = (root, g) => {
+  const ROWS = RTP.PLINKO_ROWS, BINS = ROWS + 1;
+  let risk = "mid", balls = [], raf, flash = {};
+  const cv = h("canvas"); const wrap = h("div", { class: "pk" }, cv);
+  const segEl = h("div", { class: "seg", style: "margin-top:10px" });
+  ["low", "mid", "high"].forEach((k, i) => segEl.append(h("button", { class: k === risk ? "on" : "", onclick: e => { risk = k; $$("button", segEl).forEach(b => b.classList.remove("on")); e.target.classList.add("on"); } }, ["Nízké riziko", "Střední", "Vysoké"][i])));
+  const res = h("div", { class: "result" });
+  const sumEl = h("div", { style: "text-align:center;font-size:13px;color:var(--mut);font-weight:700;min-height:18px" });
+  const bet = betControl(g, 10, "Za kuličku");
+  let count = 1, batch = null;
+  const cntEl = h("div", { class: "seg", style: "margin-top:8px" });
+  const btn = h("button", { class: "cta", onclick: drop });
+  const updBtn = () => { btn.textContent = count === 1 ? "Pustit kuličku" : `Pustit ${count} kuliček · ${fmt(bet.get() * count)} b.`; };
+  [1, 3, 5, 10, 20, 50].forEach(n => cntEl.append(h("button", { class: n === count ? "on" : "", onclick: e => { count = n; $$("button", cntEl).forEach(b => b.classList.remove("on")); e.target.classList.add("on"); SND.click(); updBtn(); } }, n + "×")));
+  bet.el.addEventListener("click", () => setTimeout(updBtn)); bet.input.addEventListener("input", updBtn); bet.input.addEventListener("change", updBtn);
+  updBtn();
+  root.append(wrap, segEl, res, sumEl, bet.el, h("div", { style: "font-size:12px;color:var(--mut);font-weight:700;margin:10px 2px 0" }, "Počet kuliček:"), cntEl, btn);
+  let W, H, sp, top0;
+  function size() { W = cv.width = wrap.clientWidth * 2 || 600; sp = W / (BINS + 1); H = cv.height = sp * (ROWS + 2.9); top0 = sp * .9; cv.style.height = H / 2 + "px"; }
+  size();
+  const binColor = m => m >= 10 ? "#ef4444" : m >= 3 ? "#f59e0b" : m >= 1.2 ? "#22c55e" : m >= 1 ? "#0ea5e9" : "#334155";
+  function pegXY(r, j) { return [W / 2 + (j - r / 2) * sp, top0 + r * sp]; }
+  function frame(t) {
+    const x = cv.getContext("2d"); x.clearRect(0, 0, W, H);
+    x.fillStyle = "#e0f4ff";
+    for (let r = 0; r < ROWS; r++) for (let j = 0; j < r + 3; j++) { const px = W / 2 + (j - (r + 2) / 2) * sp, py = top0 + r * sp; x.beginPath(); x.arc(px, py, sp * .12, 0, 7); x.fill(); }
+    const mult = RTP.plinko(G.cfg(g), risk), by = top0 + ROWS * sp - sp * .1;
+    for (let k = 0; k < BINS; k++) {
+      const bx = W / 2 + (k - ROWS / 2) * sp, f = flash[k] && t - flash[k] < 400;
+      x.fillStyle = binColor(mult[k]); x.globalAlpha = f ? 1 : .9;
+      const bw = sp * .94, bh = sp * 1.05, yy = by + (f ? sp * .12 : 0);
+      x.beginPath(); x.roundRect ? x.roundRect(bx - bw / 2, yy, bw, bh, 8) : x.rect(bx - bw / 2, yy, bw, bh); x.fill(); x.globalAlpha = 1;
+      x.fillStyle = "#fff"; x.font = `900 ${sp * .36}px system-ui`; x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText(fmtX(mult[k]), bx, yy + bh / 2);
+    }
+    balls.forEach(b => {
+      const el = (t - b.t0) / 260, r = Math.min(Math.floor(el), ROWS), fr = el - Math.floor(el);
+      let px, py;
+      if (r >= ROWS) { [px, py] = pegXY(ROWS, b.js[ROWS]); py -= sp * .3; if (!b.done) { b.done = true; land(b); } }
+      else {
+        const [x0, y0] = pegXY(r, b.js[r]), [x1, y1] = pegXY(r + 1, b.js[r + 1]);
+        px = x0 + (x1 - x0) * fr; py = y0 + (y1 - y0) * fr - Math.sin(fr * Math.PI) * sp * .35 - sp * .3;
+        if (r !== b.lr) { b.lr = r; if (balls.length < 3) SND.tick(); }
+      }
+      const gr = x.createRadialGradient(px - 4, py - 4, 2, px, py, sp * .2); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "#ef4444");
+      x.fillStyle = gr; x.beginPath(); x.arc(px, py, sp * .17, 0, 7); x.fill();
+    });
+    balls = balls.filter(b => !b.done || t - b.t0 < ROWS * 260 + 300);
+    raf = requestAnimationFrame(frame);
+  }
+  let dropping = false;
+  async function drop() {
+    if (dropping) return;
+    const b = bet.get(), n = count;
+    if (b * n > G.bal()) return toast(`Na ${n} kuliček po ${fmt(b)} potřebuješ ${fmt(b * n)} bodů`, "err");
+    dropping = true; btn.disabled = true;
+    batch = { n, left: n, bet: 0, win: 0 };
+    sumEl.textContent = "";
+    for (let i = 0; i < n; i++) {
+      try { await G.stake(g, b); } catch (e) { err(e); batch.left -= (n - i); break; }
+      batch.bet += b;
+      const js = [0]; for (let r = 0; r < ROWS; r++) js.push(js[r] + (Math.random() < .5 ? 0 : 1));
+      balls.push({ js, bet: b, risk, t0: performance.now(), lr: -1, batch });
+      if (i < n - 1) await sleep(n > 10 ? 110 : 180);
+    }
+    dropping = false; btn.disabled = false;
+  }
+  async function land(b) {
+    const k = b.js[ROWS], m = RTP.plinko(G.cfg(g), b.risk)[k];
+    flash[k] = performance.now();
+    try {
+      const w = await G.pay(g, b.bet, b.bet * m, "×" + fmtX(m), b.batch && b.batch.n > 1);
+      res.textContent = `×${fmtX(m)} · ${fmt(w)}`; res.className = "result " + (w > b.bet ? "win" : "lose");
+      const B = b.batch; if (B && B.n > 1) { B.win += w; B.left--; const net = B.win - B.bet;
+        sumEl.innerHTML = `Série ${B.n - B.left}/${B.n} · vsazeno ${fmt(B.bet)} · vráceno <b style="color:${net >= 0 ? "var(--gold)" : "var(--txt)"}">${fmt(B.win)}</b>`; }
+    } catch (e) { err(e); }
+  }
+  const ro = () => size(); addEventListener("resize", ro);
+  raf = requestAnimationFrame(frame);
+  return { destroy() { cancelAnimationFrame(raf); removeEventListener("resize", ro); }, busy: () => balls.some(b => !b.done) };
+};
+
+/* ---------- SANTŮV LET (crash) ---------- */
+GAME_UI.crash = (root, g) => {
+  let state = "idle", t0 = 0, crashAt = 1, cur = 1, raf, betAmt = 0, cashed = false, hist = [], pts = [];
+  const K = 0.075; // rychlost růstu
+  const mAt = t => Math.exp(K * t);
+  const histEl = h("div", { class: "cr-hist" });
+  const cv = h("canvas"); const wrap = h("div", { class: "cr" }, cv);
+  const res = h("div", { class: "result" });
+  const bet = betControl(g, 10);
+  const autoIn = h("input", { type: "number", step: "0.1", min: "1.01", placeholder: "vypnuto", style: "flex:1;min-width:0;width:100%;text-align:center;background:none;border:0;outline:0;font-size:18px;font-weight:850" });
+  const auto = h("div", { class: "betbox" }, h("div", { class: "betrow" }, h("span", { class: "lbl" }, "Auto výběr ×"), h("div", { class: "betin", style: "padding:0 8px" }, autoIn)),
+    h("div", { class: "quick" }, ...[1.5, 2, 3, 5, 10].map(v => h("button", { onclick: () => autoIn.value = v }, "×" + v)), h("button", { onclick: () => autoIn.value = "" }, "Vyp")));
+  const btn = h("button", { class: "cta", onclick: press }, "🛷 Vzlétnout");
+  root.append(histEl, wrap, res, bet.el, auto, btn);
+  let W, H;
+  function size() { W = cv.width = (wrap.clientWidth || 300) * 2; H = cv.height = Math.round(W * .62); cv.style.height = H / 2 + "px"; }
+  size();
+  function draw(now) {
+    const x = cv.getContext("2d"); x.clearRect(0, 0, W, H);
+    const t = state === "fly" ? (now - t0) / 1000 : state === "boom" ? Math.log(crashAt) / K : 0;
+    const maxT = Math.max(8, t * 1.15), maxM = Math.max(2, mAt(t) * 1.15);
+    const px = tt => 60 + (W - 100) * tt / maxT, py = m => H - 50 - (H - 90) * (m - 1) / (maxM - 1);
+    x.strokeStyle = "rgba(125,211,252,.12)"; x.lineWidth = 2; x.fillStyle = "rgba(143,179,209,.7)"; x.font = "22px system-ui";
+    for (let i = 0; i <= 4; i++) { const m = 1 + (maxM - 1) * i / 4, y = py(m); x.beginPath(); x.moveTo(60, y); x.lineTo(W - 20, y); x.stroke(); x.fillText("×" + m.toFixed(1), 4, y + 6); }
+    if (state !== "idle") {
+      x.beginPath(); x.moveTo(px(0), py(1));
+      for (let s = 0; s <= 60; s++) { const tt = t * s / 60; x.lineTo(px(tt), py(mAt(tt))); }
+      const grd = x.createLinearGradient(0, 0, W, 0); grd.addColorStop(0, "#38bdf8"); grd.addColorStop(1, state === "boom" ? "#ef4444" : "#fcd34d");
+      x.strokeStyle = grd; x.lineWidth = 7; x.lineCap = "round"; x.stroke();
+      x.lineTo(px(t), H - 50); x.lineTo(px(0), H - 50); x.closePath(); x.fillStyle = "rgba(56,189,248,.12)"; x.fill();
+      x.font = "64px serif"; x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText(state === "boom" ? "💥" : "🛷", px(t), py(mAt(t)) - 26);
+      if (state === "fly") x.fillText("🦌", px(t) + 58, py(mAt(t)) - 46);
+    } else { x.font = "90px serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("🎅", W / 2, H / 2 - 20); }
+    x.textAlign = "center"; x.font = "900 76px system-ui"; x.fillStyle = state === "boom" ? "#f87171" : cashed ? "#4ade80" : "#fff";
+    x.fillText("×" + cur.toFixed(2), W / 2, 70);
+    if (state === "boom") { x.font = "800 28px system-ui"; x.fillStyle = "#fca5a5"; x.fillText("Sáně spadly!", W / 2, 118); }
+  }
+  function loop(now) {
+    if (state === "fly") {
+      cur = Math.floor(mAt((now - t0) / 1000) * 100) / 100;
+      const c = G.cfg(g), a = parseFloat(autoIn.value);
+      if (cur >= crashAt) { cur = crashAt; boom(); }
+      else if (!cashed && ((a >= 1.01 && cur >= a) || (c.maxWin > 0 && betAmt * cur >= c.maxWin))) cashout(a >= 1.01 && cur >= a ? a : cur);
+      if (!cashed && state === "fly") btn.textContent = `💰 Vybrat ${fmt(betAmt * cur)} b.`;
+    }
+    draw(now); raf = requestAnimationFrame(loop);
+  }
+  async function press() {
+    if (state === "fly") { if (!cashed) cashout(cur); return; }
+    const b = bet.get();
+    try { btn.disabled = true; await G.stake(g, b); } catch (e) { btn.disabled = false; return err(e); }
+    betAmt = b; cashed = false; cur = 1; crashAt = RTP.crashPoint(G.cfg(g)); res.textContent = ""; res.className = "result";
+    state = "fly"; t0 = performance.now(); btn.disabled = false; btn.className = "cta green"; bet.lock(true);
+    if (crashAt <= 1) { cur = 1; boom(); }
+  }
+  async function cashout(m) {
+    if (cashed) return; cashed = true; btn.disabled = true; btn.textContent = "✅ Vybráno – čeká se na přistání";
+    try { const w = await G.pay(g, betAmt, betAmt * m, "×" + m.toFixed(2)); res.textContent = `Vybráno na ×${m.toFixed(2)} · +${fmt(w)} 🎉`; res.className = "result win"; } catch (e) { err(e); }
+  }
+  async function boom() {
+    state = "boom"; SND.boom();
+    if (!cashed) { cashed = true; try { await G.pay(g, betAmt, 0, "spadl ×" + crashAt.toFixed(2)); } catch (e) {} res.textContent = `Sáně spadly na ×${crashAt.toFixed(2)}`; res.className = "result lose"; }
+    hist.unshift(crashAt); hist = hist.slice(0, 20);
+    histEl.innerHTML = ""; hist.forEach(v => histEl.append(h("span", { class: v >= 2 ? "g" : "r" }, "×" + v.toFixed(2))));
+    btn.disabled = true; btn.className = "cta"; btn.textContent = "Přistáváme…";
+    await sleep(1600); state = "idle"; cur = 1; btn.disabled = false; btn.textContent = "🛷 Vzlétnout"; bet.lock(false); cashed = false;
+  }
+  const ro = () => size(); addEventListener("resize", ro);
+  raf = requestAnimationFrame(loop);
+  return { destroy() { cancelAnimationFrame(raf); removeEventListener("resize", ro); }, busy: () => state !== "idle" };
+};
+
+/* ---------- Menu hráče ---------- */
+function sheet(content) {
+  const bg = h("div", { class: "sheet-bg", onclick: close }), sh = h("div", { class: "sheet" }, h("div", { class: "grab" }), content);
+  function close() { bg.remove(); sh.remove(); }
+  document.body.append(bg, sh); return close;
+}
+function openMenu() {
+  const isAdm = PROFILE && (PROFILE.role === "admin" || PROFILE.role === "helper" || ME.email === MAIN_ADMIN_EMAIL);
+  const histBox = h("div", { class: "hist" });
+  if (!myHistory.length) histBox.append(h("div", { style: "color:var(--mut)" }, "Zatím žádné hry v této relaci."));
+  myHistory.slice(0, 12).forEach(r => histBox.append(h("div", {}, h("span", {}, GAMES[r.game].icon + " " + GAMES[r.game].name + " · " + fmt(r.bet)), h("b", { style: `color:${r.win > r.bet ? "var(--green)" : r.win ? "var(--sky)" : "#94a3b8"}` }, r.win ? "+" + fmt(r.win) : "0"))));
+  let close;
+  close = sheet(h("div", {},
+    h("div", { style: "display:flex;align-items:center;gap:12px;margin-bottom:10px" }, avatar(PROFILE || ME, "av"), h("div", {}, h("b", {}, PROFILE?.name || ME.name), h("div", { style: "font-size:12px;color:var(--mut)" }, ME.email))),
+    isAdm ? h("button", { class: "row", onclick: () => location.href = "admin.html" + location.search }, "🛠️  Admin panel") : null,
+    h("button", { class: "row", onclick: () => { close(); openRules(); } }, "📜  Pravidla her"),
+    h("button", { class: "row", onclick: e => { const on = SND.toggle(); e.target.textContent = (on ? "🔊" : "🔇") + "  Zvuky: " + (on ? "zapnuté" : "vypnuté"); } }, (SND.on ? "🔊" : "🔇") + "  Zvuky: " + (SND.on ? "zapnuté" : "vypnuté")),
+    h("button", { class: "row", onclick: async () => { close(); await Store.signOut(); } }, "🚪  Odhlásit se"),
+    h("h4", { style: "margin:14px 6px 0;color:var(--mut);font-size:12px;letter-spacing:.5px" }, "POSLEDNÍ HRY"), histBox));
+}
+
+/* ---------- Pravidla ---------- */
+const RULES = {
+  blackjack: "Cílem je mít blíž k 21 než krupiér, aniž bys 21 přetáhl. Eso = 1 nebo 11, obrázky = 10. Krupiér stojí na 17. Můžeš zdvojit (dostaneš jednu kartu) nebo jednou rozdělit pár. Remíza vrací sázku. Pojištění se nenabízí.",
+  roulette: "Evropská ruleta s jednou nulou (0–36). Sázet můžeš na čísla, barvu, sudé/liché, polovinu, tucet nebo sloupec, i víc sázek najednou. Nula prohrává všechny sázky kromě sázky přímo na 0.",
+  slots: "5 válců, 3 řady, 10 výherních linií. Výhra za 3, 4 nebo 5 stejných symbolů na linii zleva. Výhry ze všech linií se sčítají. Výplaty najdeš ve Výherní tabulce u automatu.",
+  dice: "Hází se dvěma kostkami. Tipuješ součet pod 7, přesně 7, nad 7, dvojici, nebo přesný součet 2–12. Čím méně pravděpodobný tip, tím vyšší výplata.",
+  wheel: "Kolo má 30 políček. Na čem se zastaví, tím násobkem se vynásobí tvoje sázka. Sněhová vločka znamená prohru.",
+  plinko: "Kulička padá přes 12 řad kolíků a dopadne do jedné z přihrádek s násobitelem. Vyšší riziko = větší krajní výhry, ale menší násobky uprostřed. Můžeš pustit víc kuliček naráz, každá je samostatná sázka.",
+  crash: "Po vzletu násobitel roste. Vyber výhru dřív, než sáně spadnou, jinak sázka propadá. Můžeš nastavit automatický výběr na zvoleném násobku."
+};
+function openRules() {
+  const box = h("div", {});
+  box.append(h("h3", { style: "margin:0 0 4px" }, "📜 Pravidla her"),
+    h("p", { style: "color:var(--mut);margin:0 0 12px;font-size:13px;line-height:1.45" }, "RTP (návratnost) říká, kolik procent ze všech sázek se hráčům v průměru vrátí na výhrách během velkého množství her. Jednotlivé hry jsou náhodné, takže krátkodobě můžeš vyhrát i prohrát mnohem víc. Hodnoty nastavují organizátoři a mohou se během dne měnit."));
+  GAME_ORDER.forEach(gk => {
+    const c = G.cfg(gk), m = GAMES[gk];
+    box.append(h("div", { style: "background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px" },
+      h("div", { style: "display:flex;align-items:center;gap:8px" }, h("span", { style: "font-size:24px" }, m.icon), h("b", {}, m.name),
+        h("span", { class: "pill", style: "margin-left:auto" }, G.isOpen(gk) ? "RTP " + c.rtp + " %" : "Zavřeno")),
+      h("div", { style: "font-size:13.5px;line-height:1.45;margin-top:6px;color:#cfe6f7" }, RULES[gk]),
+      h("div", { style: "font-size:12px;color:var(--mut);margin-top:6px" }, `Max. sázka: ${c.maxBet > 0 ? fmt(c.maxBet) : "bez limitu"} · max. výplata za kolo: ${c.maxWin > 0 ? fmt(c.maxWin) : "bez limitu"}`)));
+  });
+  box.append(h("p", { style: "color:var(--mut);font-size:12px;margin:10px 4px 0;text-align:center" }, "Hraj fér a hlavně se bav. ❤️"));
+  sheet(box);
+}
+
+/* ---------- Start ---------- */
+(function init() {
+  startSnow($("#snow"));
+  const li = $("#lights"); for (let i = 0; i < 22; i++) li.append(h("i"));
+  $("#home").onclick = () => go("lobby");
+  $("#gbtn").onclick = async () => { if (IS_DEMO) return; try { await Store.signIn(); } catch (e) { err(e); } };
+  if (IS_DEMO) {
+    document.body.append(h("div", { class: "demo-banner" }, "🧪 DEMO REŽIM – data jen v tomto prohlížeči"));
+    $("#gbtn").classList.add("hidden");
+    const box = $("#demobox"); box.classList.remove("hidden");
+    box.append(h("div", { class: "t" }, "🧪 DEMO – Firebase není nastavená. Hrát jako:"));
+    Store.demoUsers().forEach(u => box.append(h("button", { class: "demou", onclick: () => Store.demoLogin(u.uid) }, avatar(u),
+      h("div", {}, h("b", {}, u.name), h("small", {}, u.role === "admin" ? "hlavní admin" : u.role === "helper" ? "pomocník" : "hráč")), h("span", { class: "pts" }, fmt(u.points)))));
+  }
+  let unsubMe = null;
+  Store.watchConfig(c => { CFG = c; if (CUR === "lobby") go("lobby"); else if (ACTIVE_REFRESH) ACTIVE_REFRESH(); });
+  Store.onAuth(async a => {
+    ME = a;
+    if (typeof unsubMe === "function") { unsubMe(); unsubMe = null; }
+    if (!a) { $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); PROFILE = null; return; }
+    try { await Store.ensureProfile(a); } catch (e) { err(e); }
+    let first = true;
+    unsubMe = Store.watchMe(a.uid, p => {
+      if (!p) return; const old = PROFILE ? PROFILE.points : null; PROFILE = p;
+      animateBal(old, p.points);
+      $("#mebtn").innerHTML = ""; $("#mebtn").append(avatar(p)); $("#mebtn").onclick = openMenu;
+      if (p.blocked) { $("#view").innerHTML = '<div class="stage" style="text-align:center;padding:40px"><div style="font-size:50px">⛔</div><h2>Účet je pozastaven</h2><p style="color:var(--mut)">Obrať se na organizátory.</p></div>'; CUR = null; return; }
+      if (first) { first = false; $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); const hsh = location.hash.slice(1); go(GAMES[hsh] ? hsh : "lobby"); }
+      else if (CUR === null) go("lobby");
+    });
+  });
+})();
+function animateBal(from, to) {
+  const el = $("#balv");
+  if (from == null || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), d = 500;
+  (function f(t) { const k = Math.min(1, (t - t0) / d); el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0);
+}
+</script>
+</body>
+</html>
