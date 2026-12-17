@@ -152,12 +152,12 @@ h2{font-size:20px;margin:16px 2px 10px;letter-spacing:-.3px}
 
 /* ---------- 1) NASTAVENÍ – sem vlož konfiguraci z Firebase ---------- */
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyCACxbsOy_Dp8bx4KgUa3hKeM6gS12TBY8",
+  authDomain: "charityvegas-2d72d.firebaseapp.com",
+  projectId: "charityvegas-2d72d",
+  storageBucket: "charityvegas-2d72d.firebasestorage.app",
+  messagingSenderId: "446292549122",
+  appId: "1:446292549122:web:235cc78ab7850fc61f111b"
 };
 const MAIN_ADMIN_EMAIL = "cipror9@gmail.com";
 const FB_VER = "10.12.2";
@@ -174,16 +174,36 @@ const GAMES = {
 };
 const GAME_ORDER = ["blackjack", "roulette", "slots", "dice", "wheel", "plinko", "crash"];
 const DEFAULT_GAME = { enabled: true, rtp: 95, maxBet: 100, maxWin: 2000 };
+const GAME_EXTRA = {
+  blackjack: { sideMaxBet: 20, sideRtp: 90 },   // vedlejší sázky Perfect Pairs a 21+3
+  plinko: { maxBalls: 20 }                       // max. kuliček najednou
+};
+/* Limity pro bezpečnostní pravidla Firestore (počítají se vždy z nastavení, hráč je nemůže změnit):
+   capDebit  = největší povolený odečet bodů jedním zápisem (0 = bez limitu)
+   capCredit = největší povolená výplata jedním zápisem (0 = bez limitu) */
+function computeCaps(g, c) {
+  let d = c.maxBet, w = c.maxWin;
+  if (g === "blackjack") d = (c.maxBet > 0 && c.sideMaxBet > 0) ? c.maxBet + 2 * c.sideMaxBet : 0;
+  if (g === "plinko") { const n = Math.max(1, c.maxBalls | 0); d = c.maxBet > 0 ? c.maxBet * n : 0; w = c.maxWin > 0 ? c.maxWin * n : 0; }
+  c.capDebit = d; c.capCredit = w;
+  return c;
+}
 function defaultConfig() {
   const games = {};
-  GAME_ORDER.forEach(g => games[g] = { ...DEFAULT_GAME });
+  GAME_ORDER.forEach(g => games[g] = computeCaps(g, { ...DEFAULT_GAME, ...(GAME_EXTRA[g] || {}) }));
   return { open: true, games };
 }
 function mergeConfig(c) {
   const d = defaultConfig();
   if (!c) return d;
   const out = { open: c.open !== false, games: {} };
-  GAME_ORDER.forEach(g => out.games[g] = { ...d.games[g], ...((c.games || {})[g] || {}) });
+  GAME_ORDER.forEach(g => {
+    const x = { ...d.games[g], ...((c.games || {})[g] || {}) };
+    ["rtp", "maxBet", "maxWin", "sideMaxBet", "sideRtp", "maxBalls"].forEach(k => { if (k in x) x[k] = Math.max(0, Number(x[k]) || 0); });
+    ["maxBet", "maxWin", "sideMaxBet", "maxBalls"].forEach(k => { if (k in x) x[k] = Math.floor(x[k]); });
+    if (g === "plinko") x.maxBalls = Math.min(50, Math.max(1, x.maxBalls));
+    out.games[g] = computeCaps(g, x);
+  });
   return out;
 }
 
@@ -257,6 +277,51 @@ const RTP = {
     return Math.min(1000, Math.floor(x * 100) / 100);
   },
 
+  /* Blackjack – vedlejší sázky (nekonečný balíček = přesné pravděpodobnosti výčtem všech kombinací) */
+  ppCat(a, b) {                       // karty {ri: 0–12, si: 0–3}; ♠♣ černé (0,3), ♥♦ červené (1,2)
+    if (a.ri !== b.ri) return null;
+    if (a.si === b.si) return "perfect";
+    const col = s => (s === 1 || s === 2) ? 1 : 0;
+    return col(a.si) === col(b.si) ? "colored" : "mixed";
+  },
+  t3Cat(a, b, c) {
+    const flush = a.si === b.si && b.si === c.si;
+    const trips = a.ri === b.ri && b.ri === c.ri;
+    if (trips && flush) return "suitedTrips";
+    if (trips) return "trips";
+    const r = [a.ri, b.ri, c.ri].sort((x, y) => x - y);
+    const seq = (r[0] + 1 === r[1] && r[1] + 1 === r[2]) || (r[0] === 0 && r[1] === 11 && r[2] === 12); // A-2-3 … Q-K-A
+    if (seq && flush) return "straightFlush";
+    if (seq) return "straight";
+    if (flush) return "flush";
+    return null;
+  },
+  SIDE_BASE: {
+    pp: { perfect: 26, colored: 13, mixed: 7 },                                         // výplata celkem vč. vkladu (25:1, 12:1, 6:1)
+    t3: { suitedTrips: 101, straightFlush: 41, trips: 31, straight: 11, flush: 6 }    // 100:1, 40:1, 30:1, 10:1, 5:1
+  },
+  _sideProb: null,
+  sideProbs() {
+    if (this._sideProb) return this._sideProb;
+    const C = []; for (let ri = 0; ri < 13; ri++) for (let si = 0; si < 4; si++) C.push({ ri, si });
+    const pp = { perfect: 0, colored: 0, mixed: 0 }, t3 = { suitedTrips: 0, straightFlush: 0, trips: 0, straight: 0, flush: 0 };
+    for (const a of C) for (const b of C) {
+      const k = this.ppCat(a, b); if (k) pp[k]++;
+      for (const c of C) { const t = this.t3Cat(a, b, c); if (t) t3[t]++; }
+    }
+    for (const k in pp) pp[k] /= 52 * 52;
+    for (const k in t3) t3[k] /= 52 * 52 * 52;
+    return this._sideProb = { pp, t3 };
+  },
+  side(cfg) {
+    const P = this.sideProbs(), r = Math.max(0, Number(cfg.sideRtp) || 0) / 100, out = {};
+    ["pp", "t3"].forEach(b => {
+      const base = Object.keys(P[b]).reduce((a, k) => a + P[b][k] * this.SIDE_BASE[b][k], 0);
+      out[b] = {}; for (const k in P[b]) out[b][k] = this.SIDE_BASE[b][k] * r / base;
+    });
+    return out;
+  },
+
   /* Blackjack – škálování zisku z výhry (koeficienty ze simulace základní strategie) */
   BJ_A: 0.5297, BJ_B: 0.4648,
   bj(cfg) {
@@ -266,9 +331,10 @@ const RTP = {
 };
 
 /* Zaokrouhlení výplaty + omezovač max. výplaty */
+/* Vždy zaokrouhlujeme DOLŮ – kasino nikdy nevyplatí ani o bod víc, než odpovídá RTP */
 function settleWin(cfg, raw) {
-  let w = Math.round(raw);
-  if (w < 0) w = 0;
+  let w = Math.floor(raw + 1e-9);
+  if (!isFinite(w) || w < 0) w = 0;
   if (cfg.maxWin > 0 && w > cfg.maxWin) w = cfg.maxWin;
   return w;
 }
@@ -646,7 +712,7 @@ function bulkSheet() {
 /* ---------- HRY & RTP ---------- */
 function preview(g, c) {
   switch (g) {
-    case "blackjack": { const p = RTP.bj(c); return `Výhra ×${fmtX(p.win)} · Blackjack ×${fmtX(p.bj)} (běžně ×2 / ×2,5)`; }
+    case "blackjack": { const p = RTP.bj(c), S = RTP.side(c); return `Výhra ×${fmtX(p.win)} · Blackjack ×${fmtX(p.bj)} (běžně ×2 / ×2,5) · Perfektní pár ×${fmtX(S.pp.perfect)} · 21+3 barva ×${fmtX(S.t3.flush)}`; }
     case "roulette": return `Číslo ×${fmtX(RTP.roulette(c, 1))} · tucet ×${fmtX(RTP.roulette(c, 12))} · barva ×${fmtX(RTP.roulette(c, 18))}`;
     case "dice": return `Pod/nad 7 ×${fmtX(RTP.dice(c, 15 / 36))} · sedma ×${fmtX(RTP.dice(c, 1 / 6))} · součet 2 ×${fmtX(RTP.dice(c, 1 / 36))}`;
     case "slots": { const k = RTP.slotScale(c), S = RTP.SLOT_SYMS; return `5× ❤️ = ×${fmtX(S[8].pay[5] * k / 10)} sázky · 3× 🍪 = ×${fmtX(S[0].pay[3] * k / 10)}`; }
@@ -678,16 +744,30 @@ function renderGames(v) {
     const c = CFG.games[g], m = GAMES[g];
     const prev = h("div", { class: "prev" }, preview(g, c));
     const warn = h("div", { class: "warn" });
-    const updWarn = () => { warn.textContent = c.rtp > 100 ? `⚠️ RTP nad 100 % – hráči v průměru body získávají (+${(c.rtp - 100).toFixed(1)} % ze sázek).` : c.rtp < 50 ? "ℹ️ Velmi nízké RTP – body budou rychle mizet." : ""; };
+    const updWarn = () => { const w = [];
+      if (c.rtp > 100) w.push(`⚠️ RTP nad 100 % – hráči v průměru body získávají (+${(c.rtp - 100).toFixed(1)} % ze sázek).`);
+      if (c.rtp < 50) w.push("ℹ️ Velmi nízké RTP – body budou rychle mizet.");
+      if (g === "blackjack" && c.sideRtp > 100) w.push(`⚠️ RTP vedlejších sázek nad 100 %.`);
+      if (!c.maxWin) w.push("⚠️ Max. výplata je bez limitu – doporučujeme ji nastavit (chrání kasino i před zneužitím).");
+      warn.textContent = w.join(" "); };
     const num = (key, step, opts = {}) => {
       const inp = h("input", { type: "number", inputmode: "decimal", value: c[key], step: String(step) });
-      const set = val => { val = Math.max(0, Number(val) || 0); if (key !== "rtp") val = Math.round(val); else val = Math.round(val * 100) / 100; c[key] = val; inp.value = val; prev.textContent = preview(g, c); updWarn(); $$(".presets button", card).forEach(b => b.classList.toggle("on", +b.dataset.v === c.rtp)); scheduleSave(); };
+      const set = val => { val = Math.max(0, Number(val) || 0); if (key !== "rtp" && key !== "sideRtp") val = Math.round(val); else val = Math.round(val * 100) / 100; if (key === "maxBalls") val = Math.min(50, Math.max(1, val)); c[key] = val; inp.value = val; prev.textContent = preview(g, c); updWarn(); $$(".presets button", card).forEach(b => b.classList.toggle("on", +b.dataset.v === c.rtp)); scheduleSave(); };
       inp.addEventListener("change", () => set(inp.value));
       inp.addEventListener("input", () => { if (inp.value !== "") { c[key] = Math.max(0, +inp.value); prev.textContent = preview(g, c); updWarn(); } });
       inp.addEventListener("blur", () => set(inp.value));
       return { el: h("div", { class: "stepper" }, h("button", { onclick: () => set(c[key] - step) }, "−"), inp, h("button", { onclick: () => set(c[key] + step) }, "+")), set };
     };
     const rtp = num("rtp", 1), mb = num("maxBet", 10), mw = num("maxWin", 100);
+    const extra = [];
+    if (g === "blackjack") {
+      const sb = num("sideMaxBet", 5), sr = num("sideRtp", 1);
+      extra.push(h("div", { class: "fld" }, h("label", {}, "VEDLEJŠÍ SÁZKA MAX (0 = ∞)"), sb.el), h("div", { class: "fld" }, h("label", {}, "RTP VEDLEJŠÍCH SÁZEK (%)"), sr.el));
+    }
+    if (g === "plinko") {
+      const mbl = num("maxBalls", 1);
+      extra.push(h("div", { class: "fld rtp" }, h("label", {}, "MAX. KULIČEK NAJEDNOU (1–50) – max. sázka i výplata platí za kuličku"), mbl.el));
+    }
     const tg = h("button", { class: "tg" + (c.enabled ? " on" : ""), onclick: () => { c.enabled = !c.enabled; tg.classList.toggle("on", c.enabled); scheduleSave(); } });
     const presets = h("div", { class: "presets" }, ...[70, 85, 90, 95, 98, 100, 110].map(p => h("button", { "data-v": p, class: c.rtp === p ? "on" : "", onclick: () => rtp.set(p) }, p + " %")));
     const st = STATS && STATS[g];
@@ -696,8 +776,8 @@ function renderGames(v) {
       h("div", { class: "ghead" }, h("span", { class: "ic" }, m.icon), h("div", {}, h("b", {}, m.name), h("div", { class: "muted" }, c.enabled ? "Otevřeno" : "Zavřeno")), tg),
       h("div", { class: "fields" },
         h("div", { class: "fld rtp" }, h("label", {}, "RTP (%) – kolik se v průměru vrátí ze sázek"), rtp.el, presets),
-        h("div", { class: "fld" }, h("label", {}, "MAX. SÁZKA (0 = ∞)"), mb.el),
-        h("div", { class: "fld" }, h("label", {}, "MAX. VÝPLATA (0 = ∞)"), mw.el)),
+        h("div", { class: "fld" }, h("label", {}, g === "roulette" ? "MAX. SÁZKA / OTOČKU (0 = ∞)" : g === "plinko" ? "MAX. SÁZKA / KULIČKA" : "MAX. SÁZKA (0 = ∞)"), mb.el),
+        h("div", { class: "fld" }, h("label", {}, g === "plinko" ? "MAX. VÝPLATA / KULIČKA" : "MAX. VÝPLATA / KOLO"), mw.el), ...extra),
       prev, warn,
       h("div", { class: "gstats" }, h("div", {}, h("b", {}, st ? fmt(st.n) : "…"), h("small", {}, "KOL")), h("div", {}, h("b", {}, st ? fmt(st.bet) : "…"), h("small", {}, "VSAZENO")),
         h("div", {}, h("b", {}, st ? fmt(st.win) : "…"), h("small", {}, "VYPLACENO")), h("div", {}, h("b", {}, realRtp), h("small", {}, "SKUTEČNÉ RTP"))));

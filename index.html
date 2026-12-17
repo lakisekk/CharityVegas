@@ -291,12 +291,12 @@ input{font:inherit;color:inherit}
 
 /* ---------- 1) NASTAVENÍ – sem vlož konfiguraci z Firebase ---------- */
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyCACxbsOy_Dp8bx4KgUa3hKeM6gS12TBY8",
+  authDomain: "charityvegas-2d72d.firebaseapp.com",
+  projectId: "charityvegas-2d72d",
+  storageBucket: "charityvegas-2d72d.firebasestorage.app",
+  messagingSenderId: "446292549122",
+  appId: "1:446292549122:web:235cc78ab7850fc61f111b"
 };
 const MAIN_ADMIN_EMAIL = "cipror9@gmail.com";
 const FB_VER = "10.12.2";
@@ -313,16 +313,36 @@ const GAMES = {
 };
 const GAME_ORDER = ["blackjack", "roulette", "slots", "dice", "wheel", "plinko", "crash"];
 const DEFAULT_GAME = { enabled: true, rtp: 95, maxBet: 100, maxWin: 2000 };
+const GAME_EXTRA = {
+  blackjack: { sideMaxBet: 20, sideRtp: 90 },   // vedlejší sázky Perfect Pairs a 21+3
+  plinko: { maxBalls: 20 }                       // max. kuliček najednou
+};
+/* Limity pro bezpečnostní pravidla Firestore (počítají se vždy z nastavení, hráč je nemůže změnit):
+   capDebit  = největší povolený odečet bodů jedním zápisem (0 = bez limitu)
+   capCredit = největší povolená výplata jedním zápisem (0 = bez limitu) */
+function computeCaps(g, c) {
+  let d = c.maxBet, w = c.maxWin;
+  if (g === "blackjack") d = (c.maxBet > 0 && c.sideMaxBet > 0) ? c.maxBet + 2 * c.sideMaxBet : 0;
+  if (g === "plinko") { const n = Math.max(1, c.maxBalls | 0); d = c.maxBet > 0 ? c.maxBet * n : 0; w = c.maxWin > 0 ? c.maxWin * n : 0; }
+  c.capDebit = d; c.capCredit = w;
+  return c;
+}
 function defaultConfig() {
   const games = {};
-  GAME_ORDER.forEach(g => games[g] = { ...DEFAULT_GAME });
+  GAME_ORDER.forEach(g => games[g] = computeCaps(g, { ...DEFAULT_GAME, ...(GAME_EXTRA[g] || {}) }));
   return { open: true, games };
 }
 function mergeConfig(c) {
   const d = defaultConfig();
   if (!c) return d;
   const out = { open: c.open !== false, games: {} };
-  GAME_ORDER.forEach(g => out.games[g] = { ...d.games[g], ...((c.games || {})[g] || {}) });
+  GAME_ORDER.forEach(g => {
+    const x = { ...d.games[g], ...((c.games || {})[g] || {}) };
+    ["rtp", "maxBet", "maxWin", "sideMaxBet", "sideRtp", "maxBalls"].forEach(k => { if (k in x) x[k] = Math.max(0, Number(x[k]) || 0); });
+    ["maxBet", "maxWin", "sideMaxBet", "maxBalls"].forEach(k => { if (k in x) x[k] = Math.floor(x[k]); });
+    if (g === "plinko") x.maxBalls = Math.min(50, Math.max(1, x.maxBalls));
+    out.games[g] = computeCaps(g, x);
+  });
   return out;
 }
 
@@ -396,6 +416,51 @@ const RTP = {
     return Math.min(1000, Math.floor(x * 100) / 100);
   },
 
+  /* Blackjack – vedlejší sázky (nekonečný balíček = přesné pravděpodobnosti výčtem všech kombinací) */
+  ppCat(a, b) {                       // karty {ri: 0–12, si: 0–3}; ♠♣ černé (0,3), ♥♦ červené (1,2)
+    if (a.ri !== b.ri) return null;
+    if (a.si === b.si) return "perfect";
+    const col = s => (s === 1 || s === 2) ? 1 : 0;
+    return col(a.si) === col(b.si) ? "colored" : "mixed";
+  },
+  t3Cat(a, b, c) {
+    const flush = a.si === b.si && b.si === c.si;
+    const trips = a.ri === b.ri && b.ri === c.ri;
+    if (trips && flush) return "suitedTrips";
+    if (trips) return "trips";
+    const r = [a.ri, b.ri, c.ri].sort((x, y) => x - y);
+    const seq = (r[0] + 1 === r[1] && r[1] + 1 === r[2]) || (r[0] === 0 && r[1] === 11 && r[2] === 12); // A-2-3 … Q-K-A
+    if (seq && flush) return "straightFlush";
+    if (seq) return "straight";
+    if (flush) return "flush";
+    return null;
+  },
+  SIDE_BASE: {
+    pp: { perfect: 26, colored: 13, mixed: 7 },                                         // výplata celkem vč. vkladu (25:1, 12:1, 6:1)
+    t3: { suitedTrips: 101, straightFlush: 41, trips: 31, straight: 11, flush: 6 }    // 100:1, 40:1, 30:1, 10:1, 5:1
+  },
+  _sideProb: null,
+  sideProbs() {
+    if (this._sideProb) return this._sideProb;
+    const C = []; for (let ri = 0; ri < 13; ri++) for (let si = 0; si < 4; si++) C.push({ ri, si });
+    const pp = { perfect: 0, colored: 0, mixed: 0 }, t3 = { suitedTrips: 0, straightFlush: 0, trips: 0, straight: 0, flush: 0 };
+    for (const a of C) for (const b of C) {
+      const k = this.ppCat(a, b); if (k) pp[k]++;
+      for (const c of C) { const t = this.t3Cat(a, b, c); if (t) t3[t]++; }
+    }
+    for (const k in pp) pp[k] /= 52 * 52;
+    for (const k in t3) t3[k] /= 52 * 52 * 52;
+    return this._sideProb = { pp, t3 };
+  },
+  side(cfg) {
+    const P = this.sideProbs(), r = Math.max(0, Number(cfg.sideRtp) || 0) / 100, out = {};
+    ["pp", "t3"].forEach(b => {
+      const base = Object.keys(P[b]).reduce((a, k) => a + P[b][k] * this.SIDE_BASE[b][k], 0);
+      out[b] = {}; for (const k in P[b]) out[b][k] = this.SIDE_BASE[b][k] * r / base;
+    });
+    return out;
+  },
+
   /* Blackjack – škálování zisku z výhry (koeficienty ze simulace základní strategie) */
   BJ_A: 0.5297, BJ_B: 0.4648,
   bj(cfg) {
@@ -405,9 +470,10 @@ const RTP = {
 };
 
 /* Zaokrouhlení výplaty + omezovač max. výplaty */
+/* Vždy zaokrouhlujeme DOLŮ – kasino nikdy nevyplatí ani o bod víc, než odpovídá RTP */
 function settleWin(cfg, raw) {
-  let w = Math.round(raw);
-  if (w < 0) w = 0;
+  let w = Math.floor(raw + 1e-9);
+  if (!isFinite(w) || w < 0) w = 0;
   if (cfg.maxWin > 0 && w > cfg.maxWin) w = cfg.maxWin;
   return w;
 }
@@ -660,25 +726,33 @@ const G = {
   cfg(game) { return CFG.games[game]; },
   isOpen(game) { return CFG.open && CFG.games[game].enabled; },
   bal() { return PROFILE ? PROFILE.points : 0; },
-  async stake(game, amount) {
-    const c = CFG.games[game]; amount = Math.floor(amount);
+  /* Odečte sázku. limit = povolené maximum pro tento zápis (výchozí max. sázka hry). */
+  async stake(game, amount, limit) {
+    const c = CFG.games[game]; amount = Math.floor(Number(amount));
+    const lim = limit == null ? c.maxBet : limit;
     if (!G.isOpen(game)) throw new Error("Hra je právě zavřená");
-    if (PROFILE.blocked) throw new Error("Účet je pozastaven");
+    if (!PROFILE || PROFILE.blocked) throw new Error("Účet je pozastaven");
     if (!(amount >= 1)) throw new Error("Minimální sázka je 1 bod");
-    if (c.maxBet > 0 && amount > c.maxBet) throw new Error(`Maximální sázka je ${fmt(c.maxBet)} bodů`);
+    if (lim > 0 && amount > lim) throw new Error(`Maximální sázka je ${fmt(lim)} bodů`);
     if (amount > G.bal()) throw new Error("Nemáš dost bodů");
     await Store.change(ME.uid, -amount, game);
     bump("down");
   },
+  /* Výplata: raw se zaokrouhlí dolů a omezí max. výplatou hry */
   async pay(game, bet, raw, detail = "", quiet = false) {
-    const c = CFG.games[game], win = settleWin(c, raw);
+    return G.payExact(game, bet, settleWin(CFG.games[game], raw), detail, quiet);
+  },
+  /* Výplata už spočítané částky (Plinko – každá kulička zvlášť omezená). Pojistka: nikdy víc než capCredit. */
+  async payExact(game, bet, win, detail = "", quiet = false) {
+    const c = CFG.games[game];
+    win = Math.max(0, Math.floor(Number(win) || 0));
+    if (c.capCredit > 0 && win > c.capCredit) win = c.capCredit;
     if (win > 0) { await Store.change(ME.uid, win, game); bump("up"); }
     Store.logRound({ uid: ME.uid, name: PROFILE.name || ME.name, game, bet, win, detail: String(detail).slice(0, 80) });
     myHistory.unshift({ game, bet, win, ts: Date.now() }); if (myHistory.length > 30) myHistory.pop();
     if (win >= bet * 10 && win >= 50) bigWin(win); else if (quiet) { if (win > bet) SND.click(); } else if (win > bet) SND.win(); else if (win === 0) SND.lose();
     return win;
-  },
-  capNote(game) { const c = CFG.games[game]; return c.maxWin > 0 ? ` · max. výplata ${fmt(c.maxWin)}` : ""; }
+  }
 };
 function err(e) { console.warn(e); toast(e.message || "Něco se pokazilo", "err"); }
 function bump(cls) { const b = $("#bal"); b.classList.remove("up", "down"); void b.offsetWidth; b.classList.add(cls); }
@@ -742,10 +816,8 @@ function renderLobby(v) {
 }
 function renderGame(v, g) {
   const m = GAMES[g], c = G.cfg(g);
-  const info = h("div", { class: "info" });
-  const upd = () => { const c = G.cfg(g); info.innerHTML = `max. sázka <b>${c.maxBet > 0 ? fmt(c.maxBet) : "∞"}</b>${c.maxWin > 0 ? "<br>max. výplata " + fmt(c.maxWin) : ""}`; };
-  upd();
-  v.append(h("div", { class: "gh" }, h("button", { class: "back", onclick: () => go("lobby") }, "‹"), h("h2", {}, m.icon + " " + m.name), info));
+  const upd = () => {};
+  v.append(h("div", { class: "gh" }, h("button", { class: "back", onclick: () => go("lobby") }, "‹"), h("h2", {}, m.icon + " " + m.name)));
   const stage = h("div", { class: "stage" }); v.append(stage);
   const closed = h("div", { class: "closed hidden" }, h("div", {}, "🔒", h("b", {}, "Hra je teď zavřená"), h("small", { style: "color:var(--mut)" }, "Organizátoři ji brzy zase otevřou.")));
   stage.append(closed);
@@ -766,7 +838,9 @@ const GAME_UI = {};
 /* ---------- BLACKJACK ---------- */
 GAME_UI.blackjack = (root, g) => {
   const SU = ["♠", "♥", "♦", "♣"], RK = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-  const draw = () => { const r = RK[Math.floor(Math.random() * 13)], s = SU[Math.floor(Math.random() * 4)]; return { r, s, v: r === "A" ? 1 : ["J", "Q", "K"].includes(r) ? 10 : +r }; };
+  const draw = () => { const ri = Math.floor(Math.random() * 13), si = Math.floor(Math.random() * 4), r = RK[ri]; return { r, s: SU[si], ri, si, v: r === "A" ? 1 : ["J", "Q", "K"].includes(r) ? 10 : +r }; };
+  const PP_N = { perfect: "Perfektní pár", colored: "Barevný pár", mixed: "Smíšený pár" };
+  const T3_N = { suitedTrips: "Trojice v barvě", straightFlush: "Postupka v barvě", trips: "Trojice", straight: "Postupka", flush: "Barva" };
   const score = cs => { let t = 0, a = 0; cs.forEach(c => { t += c.v === 1 ? 11 : c.v; if (c.v === 1) a++; }); while (t > 21 && a) { t -= 10; a--; } return { t, soft: a > 0 }; };
   const isBJ = cs => cs.length === 2 && score(cs).t === 21;
   let st = null, busy = false;
@@ -774,6 +848,22 @@ GAME_UI.blackjack = (root, g) => {
   const felt = h("div", { class: "felt" });
   const res = h("div", { class: "result" });
   const bet = betControl(g, 10);
+  /* Vedlejší sázky */
+  const side = { pp: 0, t3: 0 };
+  const sideBox = h("div", { class: "betbox" });
+  function paintSide() {
+    sideBox.innerHTML = "";
+    const c = G.cfg(g), mx = c.sideMaxBet;
+    sideBox.append(h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px" },
+      h("b", { style: "font-size:13px" }, "🎁 Vedlejší sázky"), h("span", { style: "font-size:11.5px;color:var(--mut)" }, "nepovinné · výplaty v Pravidlech")));
+    [["pp", "Perfect Pairs", "první 2 karty tvoří pár"], ["t3", "21+3", "tvoje 2 karty + karta krupiéra = poker"]].forEach(([k, nm, ds]) => {
+      const row = h("div", { class: "betrow", style: "margin-top:6px" },
+        h("div", { style: "flex:1;min-width:0" }, h("b", { style: "font-size:14px" }, nm), h("div", { style: "font-size:11px;color:var(--mut)" }, ds)));
+      const seg = h("div", { class: "seg", style: "flex:0 0 auto" });
+      [0, 5, 10, 20, 50].filter(v => v === 0 || mx === 0 || v <= mx).forEach(v => seg.append(h("button", { class: side[k] === v ? "on" : "", onclick: () => { side[k] = v; SND.click(); paintSide(); } }, v ? String(v) : "—")));
+      row.append(seg); sideBox.append(row);
+    });
+  }
   const deal = h("button", { class: "cta", onclick: start }, "Rozdat karty");
   const acts = h("div", { class: "btnrow hidden" });
   const bHit = h("button", { class: "cta", onclick: () => act("hit") }, "Další");
@@ -781,8 +871,14 @@ GAME_UI.blackjack = (root, g) => {
   const bDbl = h("button", { class: "cta green", onclick: () => act("double") }, "2×");
   const bSplit = h("button", { class: "cta red", onclick: () => act("split") }, "Rozdělit");
   acts.append(bHit, bStand, bDbl, bSplit);
-  root.append(felt, res, acts, h("div", { id: "bjbet" }, bet.el, deal), payInfo);
-  function onCfg() { const p = RTP.bj(G.cfg(g)); payInfo.textContent = `Výhra vyplácí ×${fmtX(p.win)} · Blackjack ×${fmtX(p.bj)} · remíza vrací sázku · krupiér stojí na 17${G.capNote(g)}`; }
+  const sideRes = h("div", { style: "display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px" });
+  root.append(felt, sideRes, res, acts, h("div", { id: "bjbet" }, bet.el, sideBox, deal), payInfo);
+  function onCfg() {
+    const c = G.cfg(g), p = RTP.bj(c);
+    payInfo.textContent = `Výhra vyplácí ×${fmtX(p.win)} · Blackjack ×${fmtX(p.bj)} · remíza vrací sázku · krupiér stojí na 17`;
+    if (c.sideMaxBet > 0) { side.pp = Math.min(side.pp, c.sideMaxBet); side.t3 = Math.min(side.t3, c.sideMaxBet); }
+    if (!busy) paintSide();
+  }
   function cardEl(c, hidden) {
     if (hidden) return h("div", { class: "card back" });
     const red = c.s === "♥" || c.s === "♦";
@@ -815,10 +911,17 @@ GAME_UI.blackjack = (root, g) => {
     bHit.disabled = bStand.disabled = busy;
   }
   async function start() {
-    if (busy) return; const b = bet.get();
-    try { busy = true; deal.disabled = true; await G.stake(g, b); } catch (e) { busy = false; deal.disabled = false; return err(e); }
-    res.textContent = ""; res.className = "result";
-    st = { dealer: [draw(), draw()], hands: [{ cards: [draw(), draw()], bet: b }], idx: 0, total: b, done: false };
+    if (busy) return; const b = bet.get(), c = G.cfg(g);
+    const sp = side.pp, s3 = side.t3;
+    if (c.maxBet > 0 && b > c.maxBet) return err(new Error(`Maximální sázka je ${fmt(c.maxBet)} bodů`));
+    if (c.sideMaxBet > 0 && (sp > c.sideMaxBet || s3 > c.sideMaxBet)) return err(new Error(`Maximální vedlejší sázka je ${fmt(c.sideMaxBet)} bodů`));
+    try { busy = true; deal.disabled = true; await G.stake(g, b + sp + s3, c.capDebit); } catch (e) { busy = false; deal.disabled = false; return err(e); }
+    res.textContent = ""; res.className = "result"; sideRes.innerHTML = "";
+    st = { dealer: [draw(), draw()], hands: [{ cards: [draw(), draw()], bet: b }], idx: 0, total: b + sp + s3, done: false, sideWin: 0 };
+    /* vedlejší sázky se vyhodnotí hned po rozdání (výplaty dle aktuálního nastavení) */
+    const SP = RTP.side(c), p1 = st.hands[0].cards[0], p2 = st.hands[0].cards[1];
+    if (sp) { const k = RTP.ppCat(p1, p2); const w = k ? sp * SP.pp[k] : 0; st.sideWin += w; sideRes.append(h("span", { class: "bj-tag " + (k ? "b" : "l") }, "Perfect Pairs: " + (k ? PP_N[k] + " ×" + fmtX(SP.pp[k]) : "nic"))); }
+    if (s3) { const k = RTP.t3Cat(p1, p2, st.dealer[0]); const w = k ? s3 * SP.t3[k] : 0; st.sideWin += w; sideRes.append(h("span", { class: "bj-tag " + (k ? "b" : "l") }, "21+3: " + (k ? T3_N[k] + " ×" + fmtX(SP.t3[k]) : "nic"))); }
     $("#bjbet").classList.add("hidden"); acts.classList.remove("hidden");
     render(false); SND.card();
     const d = st.dealer, peek = d[0].v === 1 || d[0].v === 10;
@@ -826,7 +929,7 @@ GAME_UI.blackjack = (root, g) => {
     busy = false; buttons();
   }
   async function act(a) {
-    if (busy || !st || st.done) return;
+    if (busy || !st || st.done || st.finishing) return;
     const hd = st.hands[st.idx]; SND.card();
     if (a === "hit") { hd.cards.push(draw()); if (score(hd.cards).t >= 21) return next(); }
     if (a === "stand") return next();
@@ -849,7 +952,12 @@ GAME_UI.blackjack = (root, g) => {
     finish();
   }
   async function finish() {
-    st.done = true; busy = true; acts.classList.add("hidden");
+    if (!st || st.finishing) return;          // pojistka: kolo se vyplatí právě jednou
+    st.finishing = true; st.done = true; busy = true; acts.classList.add("hidden");
+    try { await settle(); } catch (e) { err(e); }
+    finally { busy = false; deal.disabled = false; $("#bjbet").classList.remove("hidden"); paintSide(); }
+  }
+  async function settle() {
     render(true);
     const allBust = st.hands.every(hd => score(hd.cards).t > 21);
     const pBJ = st.hands.length === 1 && isBJ(st.hands[0].cards);
@@ -857,7 +965,7 @@ GAME_UI.blackjack = (root, g) => {
       while (score(st.dealer).t < 17) { await sleep(550); st.dealer.push(draw()); SND.card(); render(true); }
     }
     const p = RTP.bj(G.cfg(g)), d = score(st.dealer).t, dBJ = isBJ(st.dealer);
-    let raw = 0;
+    let raw = st.sideWin || 0;
     st.hands.forEach(hd => {
       const s = score(hd.cards).t, bj = !hd.split && isBJ(hd.cards);
       if (bj && !dBJ) { raw += hd.bet * p.bj; hd.tag = ["b", "BLACKJACK"]; }
@@ -874,8 +982,6 @@ GAME_UI.blackjack = (root, g) => {
       res.textContent = w > st.total ? `Výhra +${fmt(w)} 🎉` : w === st.total ? `Vráceno ${fmt(w)}` : w > 0 ? `Vráceno ${fmt(w)}` : "Tentokrát to nevyšlo";
       res.className = "result " + (w > st.total ? "win" : "lose");
     } catch (e) { err(e); }
-    busy = false; deal.disabled = false;
-    $("#bjbet").classList.remove("hidden");
   }
   idle(); onCfg();
   return { onCfg, busy: () => busy || (st && !st.done) };
@@ -918,14 +1024,14 @@ GAME_UI.roulette = (root, g) => {
   function total() { return Object.values(bets).reduce((a, b) => a + b, 0); }
   function place(k) {
     if (spinning) return; const c = G.cfg(g);
-    if (c.maxBet > 0 && total() + chip > c.maxBet) return toast(`Maximální sázka na otočku je ${fmt(c.maxBet)} bodů`, "err");
+    if (c.maxBet > 0 && total() + chip > c.maxBet) return toast(`Maximální sázka na otočku je ${fmt(c.maxBet)} bodů (viz Pravidla)`, "err");
     bets[k] = (bets[k] || 0) + chip; SND.click(); paint();
   }
   function paint() {
     for (const k in btn) { const b = btn[k]; $(".chipon", b)?.remove(); if (bets[k]) b.append(h("span", { class: "chipon" }, bets[k])); }
     totalEl.innerHTML = `Vsazeno: <b style="color:var(--txt)">${fmt(total())}</b>`;
   }
-  function onCfg() { const c = G.cfg(g); payEl.textContent = `Výplata: číslo ×${fmtX(RTP.roulette(c, 1))} · tucet/sloupec ×${fmtX(RTP.roulette(c, 12))} · barva/sudé ×${fmtX(RTP.roulette(c, 18))}${G.capNote(g)}`; }
+  function onCfg() { const c = G.cfg(g); payEl.textContent = `Výplata: číslo ×${fmtX(RTP.roulette(c, 1))} · tucet/sloupec ×${fmtX(RTP.roulette(c, 12))} · barva/sudé ×${fmtX(RTP.roulette(c, 18))}`; }
   function drawWheel() {
     const x = cv.getContext("2d"), R = 170, seg = Math.PI * 2 / 37;
     x.clearRect(0, 0, 340, 340);
@@ -1125,85 +1231,115 @@ GAME_UI.wheel = (root, g) => {
 
 /* ---------- PLINKO ---------- */
 GAME_UI.plinko = (root, g) => {
-  const ROWS = RTP.PLINKO_ROWS, BINS = ROWS + 1;
-  let risk = "mid", balls = [], raf, flash = {};
+  const ROWS = RTP.PLINKO_ROWS, BINS = ROWS + 1, ROW_MS = 210;
+  let risk = "mid", balls = [], raf = 0, flash = {}, count = 1, batch = null;
   const cv = h("canvas"); const wrap = h("div", { class: "pk" }, cv);
   const segEl = h("div", { class: "seg", style: "margin-top:10px" });
-  ["low", "mid", "high"].forEach((k, i) => segEl.append(h("button", { class: k === risk ? "on" : "", onclick: e => { risk = k; $$("button", segEl).forEach(b => b.classList.remove("on")); e.target.classList.add("on"); } }, ["Nízké riziko", "Střední", "Vysoké"][i])));
+  ["low", "mid", "high"].forEach((k, i) => segEl.append(h("button", { class: k === risk ? "on" : "", onclick: e => { if (batch) return; risk = k; $$("button", segEl).forEach(b => b.classList.remove("on")); e.target.classList.add("on"); drawStatic(); } }, ["Nízké riziko", "Střední", "Vysoké"][i])));
   const res = h("div", { class: "result" });
   const sumEl = h("div", { style: "text-align:center;font-size:13px;color:var(--mut);font-weight:700;min-height:18px" });
   const bet = betControl(g, 10, "Za kuličku");
-  let count = 1, batch = null;
   const cntEl = h("div", { class: "seg", style: "margin-top:8px" });
   const btn = h("button", { class: "cta", onclick: drop });
-  const updBtn = () => { btn.textContent = count === 1 ? "Pustit kuličku" : `Pustit ${count} kuliček · ${fmt(bet.get() * count)} b.`; };
-  [1, 3, 5, 10, 20, 50].forEach(n => cntEl.append(h("button", { class: n === count ? "on" : "", onclick: e => { count = n; $$("button", cntEl).forEach(b => b.classList.remove("on")); e.target.classList.add("on"); SND.click(); updBtn(); } }, n + "×")));
+  const updBtn = () => { btn.textContent = batch ? "Kuličky padají…" : count === 1 ? "Pustit kuličku" : `Pustit ${count} kuliček · ${fmt(bet.get() * count)} b.`; };
+  function paintCount() {
+    const mx = Math.max(1, G.cfg(g).maxBalls | 0);
+    if (count > mx) count = mx;
+    cntEl.innerHTML = "";
+    [1, 3, 5, 10, 20, 50].filter(n => n <= mx).forEach(n => cntEl.append(h("button", { class: n === count ? "on" : "", onclick: () => { if (batch) return; count = n; SND.click(); paintCount(); } }, n + "×")));
+    updBtn();
+  }
   bet.el.addEventListener("click", () => setTimeout(updBtn)); bet.input.addEventListener("input", updBtn); bet.input.addEventListener("change", updBtn);
-  updBtn();
   root.append(wrap, segEl, res, sumEl, bet.el, h("div", { style: "font-size:12px;color:var(--mut);font-weight:700;margin:10px 2px 0" }, "Počet kuliček:"), cntEl, btn);
-  let W, H, sp, top0;
-  function size() { W = cv.width = wrap.clientWidth * 2 || 600; sp = W / (BINS + 1); H = cv.height = sp * (ROWS + 2.9); top0 = sp * .9; cv.style.height = H / 2 + "px"; }
-  size();
+
+  /* Statická vrstva (kolíky + přihrádky) se kreslí jen jednou – plynulost i s 50 kuličkami */
+  let W, H, sp, top0, by, stat, sprite;
+  function size() {
+    W = cv.width = Math.round((wrap.clientWidth || 340) * Math.min(2, devicePixelRatio || 1)); sp = W / (BINS + 1);
+    H = cv.height = Math.round(sp * (ROWS + 2.9)); top0 = sp * .9; by = top0 + ROWS * sp - sp * .1;
+    cv.style.height = (H / (W / (wrap.clientWidth || 340))) + "px";
+    sprite = document.createElement("canvas"); const R = Math.ceil(sp * .2); sprite.width = sprite.height = R * 2;
+    const sx = sprite.getContext("2d"), gr = sx.createRadialGradient(R * .7, R * .7, 1, R, R, R); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "#ef4444");
+    sx.fillStyle = gr; sx.beginPath(); sx.arc(R, R, R * .85, 0, 7); sx.fill();
+    drawStatic();
+  }
   const binColor = m => m >= 10 ? "#ef4444" : m >= 3 ? "#f59e0b" : m >= 1.2 ? "#22c55e" : m >= 1 ? "#0ea5e9" : "#334155";
-  function pegXY(r, j) { return [W / 2 + (j - r / 2) * sp, top0 + r * sp]; }
-  function frame(t) {
-    const x = cv.getContext("2d"); x.clearRect(0, 0, W, H);
-    x.fillStyle = "#e0f4ff";
-    for (let r = 0; r < ROWS; r++) for (let j = 0; j < r + 3; j++) { const px = W / 2 + (j - (r + 2) / 2) * sp, py = top0 + r * sp; x.beginPath(); x.arc(px, py, sp * .12, 0, 7); x.fill(); }
-    const mult = RTP.plinko(G.cfg(g), risk), by = top0 + ROWS * sp - sp * .1;
+  function drawStatic() {
+    if (!W) return;
+    stat = document.createElement("canvas"); stat.width = W; stat.height = H;
+    const x = stat.getContext("2d"); x.fillStyle = "#e0f4ff";
+    for (let r = 0; r < ROWS; r++) for (let j = 0; j < r + 3; j++) { x.beginPath(); x.arc(W / 2 + (j - (r + 2) / 2) * sp, top0 + r * sp, sp * .12, 0, 7); x.fill(); }
+  }
+  function drawBins(x, t) {
+    const mult = RTP.plinko(G.cfg(g), batch ? batch.risk : risk);
     for (let k = 0; k < BINS; k++) {
-      const bx = W / 2 + (k - ROWS / 2) * sp, f = flash[k] && t - flash[k] < 400;
-      x.fillStyle = binColor(mult[k]); x.globalAlpha = f ? 1 : .9;
+      const bx = W / 2 + (k - ROWS / 2) * sp, f = flash[k] && t - flash[k] < 350;
       const bw = sp * .94, bh = sp * 1.05, yy = by + (f ? sp * .12 : 0);
-      x.beginPath(); x.roundRect ? x.roundRect(bx - bw / 2, yy, bw, bh, 8) : x.rect(bx - bw / 2, yy, bw, bh); x.fill(); x.globalAlpha = 1;
+      x.fillStyle = binColor(mult[k]); x.globalAlpha = f ? 1 : .88; x.fillRect(bx - bw / 2, yy, bw, bh); x.globalAlpha = 1;
       x.fillStyle = "#fff"; x.font = `900 ${sp * .36}px system-ui`; x.textAlign = "center"; x.textBaseline = "middle";
       x.fillText(fmtX(mult[k]), bx, yy + bh / 2);
     }
-    balls.forEach(b => {
-      const el = (t - b.t0) / 260, r = Math.min(Math.floor(el), ROWS), fr = el - Math.floor(el);
+  }
+  const pegXY = (r, j) => [W / 2 + (j - r / 2) * sp, top0 + r * sp];
+  function frame(t) {
+    const x = cv.getContext("2d"); x.clearRect(0, 0, W, H); x.drawImage(stat, 0, 0); drawBins(x, t);
+    const R = sprite.width / 2;
+    for (const b of balls) {
+      if (t < b.t0) continue;
+      const el = (t - b.t0) / ROW_MS, r = Math.floor(el), fr = el - r;
       let px, py;
-      if (r >= ROWS) { [px, py] = pegXY(ROWS, b.js[ROWS]); py -= sp * .3; if (!b.done) { b.done = true; land(b); } }
+      if (r >= ROWS) { [px, py] = pegXY(ROWS, b.js[ROWS]); py -= sp * .3; if (!b.done) landVisual(b, t); }
       else {
         const [x0, y0] = pegXY(r, b.js[r]), [x1, y1] = pegXY(r + 1, b.js[r + 1]);
         px = x0 + (x1 - x0) * fr; py = y0 + (y1 - y0) * fr - Math.sin(fr * Math.PI) * sp * .35 - sp * .3;
-        if (r !== b.lr) { b.lr = r; if (balls.length < 3) SND.tick(); }
+        if (b.first && r !== b.lr) { b.lr = r; SND.tick(); }
       }
-      const gr = x.createRadialGradient(px - 4, py - 4, 2, px, py, sp * .2); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "#ef4444");
-      x.fillStyle = gr; x.beginPath(); x.arc(px, py, sp * .17, 0, 7); x.fill();
-    });
-    balls = balls.filter(b => !b.done || t - b.t0 < ROWS * 260 + 300);
+      if (!b.done || t - b.doneAt < 250) x.drawImage(sprite, px - R, py - R);
+    }
+    if (balls.length && balls.every(b => b.done && t - b.doneAt >= 250)) balls = [];
     raf = requestAnimationFrame(frame);
   }
-  let dropping = false;
-  async function drop() {
-    if (dropping) return;
-    const b = bet.get(), n = count;
-    if (b * n > G.bal()) return toast(`Na ${n} kuliček po ${fmt(b)} potřebuješ ${fmt(b * n)} bodů`, "err");
-    dropping = true; btn.disabled = true;
-    batch = { n, left: n, bet: 0, win: 0 };
-    sumEl.textContent = "";
-    for (let i = 0; i < n; i++) {
-      try { await G.stake(g, b); } catch (e) { err(e); batch.left -= (n - i); break; }
-      batch.bet += b;
-      const js = [0]; for (let r = 0; r < ROWS; r++) js.push(js[r] + (Math.random() < .5 ? 0 : 1));
-      balls.push({ js, bet: b, risk, t0: performance.now(), lr: -1, batch });
-      if (i < n - 1) await sleep(n > 10 ? 110 : 180);
-    }
-    dropping = false; btn.disabled = false;
+  function landVisual(b, t) {
+    b.done = true; b.doneAt = t; flash[b.k] = t;
+    const B = b.batch; B.shown++; B.shownWin += b.win;
+    res.textContent = `×${fmtX(b.m)} · ${fmt(b.win)}`; res.className = "result " + (b.win > b.bet ? "win" : "lose");
+    if (B.n > 1) sumEl.innerHTML = `Kuličky ${B.shown}/${B.n} · vsazeno ${fmt(B.total)} · vráceno <b style="color:${B.shownWin >= B.total ? "var(--gold)" : "var(--txt)"}">${fmt(B.shownWin)}</b>`;
+    if (B.shown >= B.n) settle(B);
   }
-  async function land(b) {
-    const k = b.js[ROWS], m = RTP.plinko(G.cfg(g), b.risk)[k];
-    flash[k] = performance.now();
-    try {
-      const w = await G.pay(g, b.bet, b.bet * m, "×" + fmtX(m), b.batch && b.batch.n > 1);
-      res.textContent = `×${fmtX(m)} · ${fmt(w)}`; res.className = "result " + (w > b.bet ? "win" : "lose");
-      const B = b.batch; if (B && B.n > 1) { B.win += w; B.left--; const net = B.win - B.bet;
-        sumEl.innerHTML = `Série ${B.n - B.left}/${B.n} · vsazeno ${fmt(B.bet)} · vráceno <b style="color:${net >= 0 ? "var(--gold)" : "var(--txt)"}">${fmt(B.win)}</b>`; }
-    } catch (e) { err(e); }
+  /* Výplata celé série jedním zápisem – přesně jednou (pojistka proti dvojí výplatě) */
+  async function settle(B) {
+    if (!B || B.paid) return; B.paid = true; clearTimeout(B.timer);
+    try { await G.payExact(g, B.total, B.win, `${B.n}× kulička`, B.n > 1); } catch (e) { err(e); }
+    if (batch === B) { batch = null; btn.disabled = false; updBtn(); }
+  }
+  async function drop() {
+    if (batch) return;
+    const c = G.cfg(g), b = bet.get(), n = Math.min(count, Math.max(1, c.maxBalls | 0)), total = b * n;
+    if (c.maxBet > 0 && b > c.maxBet) return err(new Error(`Maximální sázka je ${fmt(c.maxBet)} bodů za kuličku`));
+    if (total > G.bal()) return err(new Error(`Na ${n} kuliček po ${fmt(b)} potřebuješ ${fmt(total)} bodů`));
+    btn.disabled = true;
+    const B = { n, total, risk, win: 0, shown: 0, shownWin: 0, paid: false };
+    batch = B; updBtn(); sumEl.textContent = "";
+    try { await G.stake(g, total, c.capDebit); } catch (e) { batch = null; btn.disabled = false; updBtn(); return err(e); }
+    /* Všechny výsledky se určí hned po vsazení; každá kulička se zaokrouhlí dolů a omezí max. výplatou */
+    const mult = RTP.plinko(c, risk), gap = n <= 5 ? 220 : n <= 20 ? 110 : 70, now = performance.now();
+    for (let i = 0; i < n; i++) {
+      const js = [0]; for (let r = 0; r < ROWS; r++) js.push(js[r] + (Math.random() < .5 ? 0 : 1));
+      const k = js[ROWS], m = mult[k], win = settleWin(c, b * m);
+      B.win += win;
+      balls.push({ js, k, m, bet: b, win, batch: B, t0: now + i * gap, first: i === 0, lr: -1 });
+    }
+    /* Pojistka: výplata proběhne, i kdyby animace stála (skrytá karta, slabý telefon) */
+    B.timer = setTimeout(() => settle(B), n * gap + ROWS * ROW_MS + 1500);
   }
   const ro = () => size(); addEventListener("resize", ro);
+  size(); paintCount();
   raf = requestAnimationFrame(frame);
-  return { destroy() { cancelAnimationFrame(raf); removeEventListener("resize", ro); }, busy: () => balls.some(b => !b.done) };
+  return {
+    onCfg() { paintCount(); },
+    destroy() { cancelAnimationFrame(raf); removeEventListener("resize", ro); if (batch) settle(batch); },
+    busy: () => !!batch
+  };
 };
 
 /* ---------- SANTŮV LET (crash) ---------- */
@@ -1246,10 +1382,17 @@ GAME_UI.crash = (root, g) => {
   }
   function loop(now) {
     if (state === "fly") {
-      cur = Math.floor(mAt((now - t0) / 1000) * 100) / 100;
-      const c = G.cfg(g), a = parseFloat(autoIn.value);
-      if (cur >= crashAt) { cur = crashAt; boom(); }
-      else if (!cashed && ((a >= 1.01 && cur >= a) || (c.maxWin > 0 && betAmt * cur >= c.maxWin))) cashout(a >= 1.01 && cur >= a ? a : cur);
+      const mNow = Math.floor(mAt((now - t0) / 1000) * 100) / 100;
+      /* Automatický výběr (vlastní cíl nebo strop max. výplaty) se vyhodnotí PŘED pádem,
+         takže funguje správně i po návratu do skryté karty */
+      if (!cashed) {
+        const c = G.cfg(g), a = parseFloat(autoIn.value);
+        let target = Infinity;
+        if (a >= 1.01) target = Math.floor(a * 100) / 100;
+        if (c.maxWin > 0) target = Math.min(target, Math.max(1, Math.floor(c.maxWin / betAmt * 100) / 100));
+        if (target <= crashAt && mNow >= target) cashout(target);
+      }
+      if (mNow >= crashAt) { cur = crashAt; boom(); } else cur = mNow;
       if (!cashed && state === "fly") btn.textContent = `💰 Vybrat ${fmt(betAmt * cur)} b.`;
     }
     draw(now); raf = requestAnimationFrame(loop);
@@ -1263,10 +1406,12 @@ GAME_UI.crash = (root, g) => {
     if (crashAt <= 1) { cur = 1; boom(); }
   }
   async function cashout(m) {
-    if (cashed) return; cashed = true; btn.disabled = true; btn.textContent = "✅ Vybráno – čeká se na přistání";
+    if (cashed || state !== "fly") return;
+    m = Math.min(m, crashAt); cashed = true; btn.disabled = true; btn.textContent = "✅ Vybráno – čeká se na přistání";
     try { const w = await G.pay(g, betAmt, betAmt * m, "×" + m.toFixed(2)); res.textContent = `Vybráno na ×${m.toFixed(2)} · +${fmt(w)} 🎉`; res.className = "result win"; } catch (e) { err(e); }
   }
   async function boom() {
+    if (state !== "fly") return;
     state = "boom"; SND.boom();
     if (!cashed) { cashed = true; try { await G.pay(g, betAmt, 0, "spadl ×" + crashAt.toFixed(2)); } catch (e) {} res.textContent = `Sáně spadly na ×${crashAt.toFixed(2)}`; res.className = "result lose"; }
     hist.unshift(crashAt); hist = hist.slice(0, 20);
@@ -1310,20 +1455,48 @@ const RULES = {
   plinko: "Kulička padá přes 12 řad kolíků a dopadne do jedné z přihrádek s násobitelem. Vyšší riziko = větší krajní výhry, ale menší násobky uprostřed. Můžeš pustit víc kuliček naráz, každá je samostatná sázka.",
   crash: "Po vzletu násobitel roste. Vyber výhru dřív, než sáně spadnou, jinak sázka propadá. Můžeš nastavit automatický výběr na zvoleném násobku."
 };
-function openRules() {
+function limitRows(gk) {
+  const c = G.cfg(gk), L = v => v > 0 ? fmt(v) + " b." : "bez limitu", rows = [];
+  if (gk === "roulette") rows.push(["Max. sázka na jednu otočku (všechna pole dohromady)", L(c.maxBet)]);
+  else if (gk === "plinko") rows.push(["Max. sázka za jednu kuličku", L(c.maxBet)], ["Max. kuliček najednou", fmt(c.maxBalls)]);
+  else if (gk === "blackjack") rows.push(["Max. hlavní sázka (zdvojení a rozdělení přidají stejnou částku)", L(c.maxBet)], ["Max. vedlejší sázka (každá zvlášť)", L(c.sideMaxBet)]);
+  else rows.push(["Max. sázka", L(c.maxBet)]);
+  rows.push([gk === "plinko" ? "Max. výplata za jednu kuličku" : "Max. výplata za kolo" + (gk === "blackjack" ? " (vč. vedlejších sázek)" : ""), L(c.maxWin)]);
+  if (gk === "crash" && c.maxWin > 0) rows.push(["Při dosažení max. výplaty se výhra vybere automaticky", "ano"]);
+  return rows;
+}
+function openRules(only) {
   const box = h("div", {});
   box.append(h("h3", { style: "margin:0 0 4px" }, "📜 Pravidla her"),
-    h("p", { style: "color:var(--mut);margin:0 0 12px;font-size:13px;line-height:1.45" }, "RTP (návratnost) říká, kolik procent ze všech sázek se hráčům v průměru vrátí na výhrách během velkého množství her. Jednotlivé hry jsou náhodné, takže krátkodobě můžeš vyhrát i prohrát mnohem víc. Hodnoty nastavují organizátoři a mohou se během dne měnit."));
+    h("p", { style: "color:var(--mut);margin:0 0 12px;font-size:13px;line-height:1.45" }, "RTP (návratnost) říká, kolik procent ze všech sázek se hráčům v průměru vrátí na výhrách během velkého množství her. Jednotlivé hry jsou náhodné, takže krátkodobě můžeš vyhrát i prohrát mnohem víc. Výhry se zaokrouhlují dolů na celé body. Hodnoty nastavují organizátoři a mohou se během dne měnit."));
+  let target = null;
   GAME_ORDER.forEach(gk => {
     const c = G.cfg(gk), m = GAMES[gk];
-    box.append(h("div", { style: "background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px" },
+    const tbl = h("div", { style: "display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:12.5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)" });
+    limitRows(gk).forEach(([k, v]) => tbl.append(h("span", { style: "color:var(--mut)" }, k), h("b", { style: "text-align:right" }, v)));
+    const card = h("div", { style: "background:var(--panel);border:1px solid " + (gk === only ? "var(--sky)" : "var(--line)") + ";border-radius:16px;padding:12px;margin-bottom:8px" },
       h("div", { style: "display:flex;align-items:center;gap:8px" }, h("span", { style: "font-size:24px" }, m.icon), h("b", {}, m.name),
         h("span", { class: "pill", style: "margin-left:auto" }, G.isOpen(gk) ? "RTP " + c.rtp + " %" : "Zavřeno")),
-      h("div", { style: "font-size:13.5px;line-height:1.45;margin-top:6px;color:#cfe6f7" }, RULES[gk]),
-      h("div", { style: "font-size:12px;color:var(--mut);margin-top:6px" }, `Max. sázka: ${c.maxBet > 0 ? fmt(c.maxBet) : "bez limitu"} · max. výplata za kolo: ${c.maxWin > 0 ? fmt(c.maxWin) : "bez limitu"}`)));
+      h("div", { style: "font-size:13.5px;line-height:1.45;margin-top:6px;color:#cfe6f7" }, RULES[gk]), tbl);
+    if (gk === "blackjack") {
+      const S = RTP.side(c), P = RTP.sideProbs();
+      const sb = h("div", { style: "margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px" },
+        h("b", {}, "🎁 Vedlejší sázky"), h("span", { style: "color:var(--mut)" }, ` · RTP ${c.sideRtp} % · vyhodnotí se hned po rozdání`));
+      const t = h("div", { style: "display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin-top:6px" });
+      const add = (k, v) => t.append(h("span", { style: "color:var(--mut)" }, k), h("b", { style: "text-align:right" }, v));
+      t.append(h("b", { style: "grid-column:span 2;margin-top:2px" }, "Perfect Pairs – tvoje první 2 karty"));
+      add("Perfektní pár (stejná hodnota i barva)", "×" + fmtX(S.pp.perfect)); add("Barevný pár (stejná hodnota, stejná barva ♥♦ / ♠♣)", "×" + fmtX(S.pp.colored)); add("Smíšený pár (stejná hodnota)", "×" + fmtX(S.pp.mixed));
+      t.append(h("b", { style: "grid-column:span 2;margin-top:6px" }, "21+3 – tvoje 2 karty + odkrytá karta krupiéra"));
+      add("Trojice ve stejné barvě", "×" + fmtX(S.t3.suitedTrips)); add("Postupka v barvě", "×" + fmtX(S.t3.straightFlush)); add("Trojice", "×" + fmtX(S.t3.trips)); add("Postupka (A-2-3 až Q-K-A)", "×" + fmtX(S.t3.straight)); add("Barva", "×" + fmtX(S.t3.flush));
+      sb.append(t, h("div", { style: "color:var(--mut);margin-top:6px" }, "Výplata je celková částka včetně vsazených bodů."));
+      card.append(sb);
+    }
+    if (gk === only) target = card;
+    box.append(card);
   });
   box.append(h("p", { style: "color:var(--mut);font-size:12px;margin:10px 4px 0;text-align:center" }, "Hraj fér a hlavně se bav. ❤️"));
   sheet(box);
+  if (target) setTimeout(() => target.scrollIntoView({ block: "start" }), 50);
 }
 
 /* ---------- Start ---------- */
