@@ -437,13 +437,16 @@ const FireStore = (() => {
         A.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, name: u.displayName || u.email, email: u.email, photo: u.photoURL || "" } : null));
       }).catch(e => { console.error(e); cb(null); });
     },
+    /* Přihlašovací okno se musí otevřít HNED po klepnutí (bez čekání), jinak ho iPhone zablokuje.
+       Přesměrování nepoužíváme – v Safari kvůli oddělenému úložišti končí chybou „missing initial state“. */
     async signIn() {
-      await boot();
+      if (!fb) { boot(); throw new Error("Chvilku, přihlášení se ještě načítá – klepni znovu."); }
       const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
       try { await A.signInWithPopup(auth, p); }
       catch (e) {
-        if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request"].includes(e.code)) await A.signInWithRedirect(auth, p);
-        else if (e.code !== "auth/popup-closed-by-user") throw e;
+        if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
+        if (e.code === "auth/popup-blocked") throw new Error("Prohlížeč zablokoval přihlašovací okno. Povol vyskakovací okna, nebo otevři stránku v Safari / Chrome.");
+        throw e;
       }
     },
     async signOut() { await boot(); await A.signOut(auth); },

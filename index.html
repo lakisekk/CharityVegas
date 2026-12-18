@@ -270,6 +270,7 @@ input{font:inherit;color:inherit}
     <h1>Charity<b>Vegas</b></h1>
     <p>Vánoční charitativní kasino naší školy ❤️</p>
     <button class="gbtn" id="gbtn"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Přihlásit se přes Google</button>
+    <div id="inapp" class="hidden" style="margin-top:14px;padding:12px;border-radius:14px;background:rgba(252,211,77,.12);border:1px solid rgba(252,211,77,.45);color:#fde68a;font-weight:700;font-size:14px;line-height:1.4">⚠️ Jsi v prohlížeči uvnitř aplikace (Instagram, TikTok…). Přihlášení přes Google tu nefunguje – klepni na ⋯ a zvol <b>Otevřít v prohlížeči</b>.</div>
     <div id="demobox" class="demobox hidden"></div>
   </div>
 </div>
@@ -576,13 +577,16 @@ const FireStore = (() => {
         A.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, name: u.displayName || u.email, email: u.email, photo: u.photoURL || "" } : null));
       }).catch(e => { console.error(e); cb(null); });
     },
+    /* Přihlašovací okno se musí otevřít HNED po klepnutí (bez čekání), jinak ho iPhone zablokuje.
+       Přesměrování nepoužíváme – v Safari kvůli oddělenému úložišti končí chybou „missing initial state“. */
     async signIn() {
-      await boot();
+      if (!fb) { boot(); throw new Error("Chvilku, přihlášení se ještě načítá – klepni znovu."); }
       const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
       try { await A.signInWithPopup(auth, p); }
       catch (e) {
-        if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request"].includes(e.code)) await A.signInWithRedirect(auth, p);
-        else if (e.code !== "auth/popup-closed-by-user") throw e;
+        if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
+        if (e.code === "auth/popup-blocked") throw new Error("Prohlížeč zablokoval přihlašovací okno. Povol vyskakovací okna, nebo otevři stránku v Safari / Chrome.");
+        throw e;
       }
     },
     async signOut() { await boot(); await A.signOut(auth); },
@@ -1504,7 +1508,9 @@ function openRules(only) {
   startSnow($("#snow"));
   const li = $("#lights"); for (let i = 0; i < 22; i++) li.append(h("i"));
   $("#home").onclick = () => go("lobby");
-  $("#gbtn").onclick = async () => { if (IS_DEMO) return; try { await Store.signIn(); } catch (e) { err(e); } };
+  $("#gbtn").onclick = () => { if (IS_DEMO) return; Store.signIn().catch(err); };
+  if (/Instagram|FBAN|FBAV|TikTok|musical_ly|Snapchat|LinkedInApp|Messenger/i.test(navigator.userAgent)) $("#inapp").classList.remove("hidden");
+  if (!IS_DEMO) Store.boot();
   if (IS_DEMO) {
     document.body.append(h("div", { class: "demo-banner" }, "🧪 DEMO REŽIM – data jen v tomto prohlížeči"));
     $("#gbtn").classList.add("hidden");
